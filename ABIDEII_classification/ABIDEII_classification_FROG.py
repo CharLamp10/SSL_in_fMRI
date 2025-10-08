@@ -1,0 +1,152 @@
+parent_path = r'/home/student1/Desktop/Charalampos_Lamprou/VarCoNet_extTest_extras'
+import sys
+sys.path.append(parent_path)
+from FROG2.Model_GNN import Autoencoder
+from torch_geometric.loader import DataLoader
+import torch
+import numpy as np
+import os
+import torch.nn.functional as F
+from torch import nn
+from utils import FROGDataset2
+from sklearn.metrics import roc_auc_score
+import pickle
+import argparse
+
+class MLP(nn.Module):
+    def __init__(self, num_features, num_classes):
+        super(MLP, self).__init__()
+        self.fc = nn.Sequential(
+            nn.Linear(num_features, num_classes),
+            nn.Softmax(dim=1))
+
+    def forward(self, x):
+        z = self.fc(x)
+        return z
+
+
+def forward_pass(encoder_model, loader, device):
+    encoder_model.eval()
+    with torch.no_grad():
+        outputs = []
+        y = []
+        for data,adj,label in loader:
+            y.append(label)
+            data = data.to(device)
+            adj = adj.to(device)
+            _,out,_ = encoder_model(data, adj)
+            out = torch.mean(out,dim=-1)
+            out = out.view(out.shape[0],-1)
+            outputs.append(out)
+        outputs = torch.cat(outputs, dim=0).clone().detach()
+        y = torch.cat(y,dim=0).to(device)
+    return outputs,y
+
+
+def test(outputs_test, y_test, classifier, device):
+    classifier.eval()
+    with torch.no_grad():        
+        logits = classifier(outputs_test)
+    loss_func = nn.BCELoss()
+    loss = loss_func(logits, F.one_hot(y_test, num_classes=2).float())
+    z = logits[:,-1].cpu().numpy()
+    y = y_test.cpu().numpy()
+    auc_score = roc_auc_score(y, z)
+    return loss.item(), auc_score, z, y
+
+
+def main(config):
+    path = config['path_data']
+    dataset_name = config['dataset']
+    preprocessing = config['preprocessing']
+    path = os.path.join(path, dataset_name, preprocessing)
+    
+    data_list = np.load(os.path.join(path, dataset_name + '_nilearn_' + config['atlas'] + '.npz'))
+    test_data = []
+    for key in data_list:
+        test_data.append(data_list[key])
+        
+    names = []
+    with open(os.path.join(path, dataset_name + '_nilearn_names.txt'), 'r') as f:
+        for line in f:
+            names.append(line.strip())
+    y = np.load(os.path.join(path, dataset_name + '_nilearn_classes.npy'))  
+    
+    device = torch.device(config['device']) if torch.cuda.is_available() else torch.device("cpu")
+    batch_size = config['batch_size']
+    roi_num = test_data[0].shape[1]
+    
+    test_dataset = FROGDataset2(test_data, y)
+    test_loader = DataLoader(test_dataset, batch_size=batch_size)
+    config['roi_num'] = test_data[0].shape[1]
+    model = model = Autoencoder(
+                num_nodes=roi_num, in_dim=1, embed_dim=8,
+                hidden_channels=32, kernel_list=[3,5,7,9], dropout=0.3, block_num=8,
+                ).to(device)
+    if config['model'] == 'finalEpoch':
+        state_dict = torch.load(os.path.join(config['path_save'],'models',config['atlas'],'FROG','final_epoch_model.pth'))
+    elif config['model'] == 'bestEpoch':
+        state_dict = torch.load(os.path.join(config['path_save'],'models',config['atlas'],'FROG','best_epoch_model.pth'))
+    model.load_state_dict(state_dict)
+    data, y = forward_pass(model, test_loader, device)
+    
+    test_losses = []
+    test_aucs = []
+    test_probs = []
+    for i in range(10):
+        for j in range(10):            
+            classifier = MLP(8*roi_num ,config['num_classes']).to(device)
+            state_dict_cls = torch.load(os.path.join(config['path_save'],'models_ABIDEI',config['atlas'],'FROG_' + config['model'],'min_val_loss_classifier_rs' + str(i) + '_fold' + str(j) + '.pth'))
+            classifier.load_state_dict(state_dict_cls)
+            test_loss,test_auc,test_prob,y_test = test(data, y, classifier, device)
+            test_losses.append(test_loss)
+            test_aucs.append(test_auc)
+            test_probs.append(test_prob)
+        
+    results = {}
+    results['test_losses'] = test_losses
+    results['test_aucs'] = test_aucs
+    results['test_probs'] = test_probs
+    results['y_test'] = y
+    
+    if config['save_results']:
+        if not os.path.exists(os.path.join(config['path_save'],'results_ABIDEII', config['atlas'])):
+            os.makedirs(os.path.join(config['path_save'],'results_ABIDEII', config['atlas']),exist_ok=True)
+        with open(os.path.join(config['path_save'],'results_ABIDEII', config['atlas'],'FROG_' + config['model'] + '_results.pkl'), 'wb') as f:
+            pickle.dump(results,f)
+    return results
+        
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description='Test FROG on ABIDE II data')
+    
+    parser.add_argument('--dataset', type=str,default='ABIDEII',
+                        help='Choice of disorder specific dataset')
+    parser.add_argument('--preprocessing', type=str, default='fmriprep',
+                        help='Choice of disorder specific dataset')
+    parser.add_argument('--path_data', type=str,
+                        help='Path to the dataset')
+    parser.add_argument('--path_save', type=str,
+                        help='Path to save results')
+    parser.add_argument('--batch_size', type=int, default=64)
+    parser.add_argument('--num_classes', type=int, default=2)
+    parser.add_argument('--device', type=str, default='cuda:0')
+    parser.add_argument('--save_results', action='store_true')
+    args = parser.parse_args()
+    
+    config = {
+        'dataset': args.dataset,
+        'preprocessing': args.preprocessing,
+        'path_data': args.path_data,
+        'path_save': args.path_save,
+        'batch_size': args.batch_size,
+        'num_classes': args.num_classes,
+        'device': args.device,
+        'save_results': args.save_results
+        }
+    atlases = ['SCH', 'AAL', 'AAL3', 'BN', 'AICHA', 'A424']
+    models = ['bestEpoch', 'finalEpoch']
+    for atlas in atlases:
+        for model in models:
+            config['model'] = model
+            config['atlas'] = atlas
+            results = main(config)
