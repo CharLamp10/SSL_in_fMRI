@@ -2,8 +2,7 @@ import os
 from nilearn.input_data import  NiftiLabelsMasker
 import numpy as np
 
-#FIX IF CONFOUNDS IS MISSING
-atlas = 'BN' #AAL3 val_data1 and val_data2, BN train_data and test_data1
+atlas = 'BN'
 
 if atlas == "AAL3":
     path_atlas = r'C:\Users\100063082\Desktop\atlases\AAL3v1.nii'

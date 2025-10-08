@@ -2,8 +2,8 @@ import os
 from nilearn.input_data import  NiftiLabelsMasker
 import pandas as pd
 import numpy as np
+import nibabel as nib
 
-#FIX IF CONFOUNDS IS MISSING
 atlas = 'AAL3'
 
 if atlas == "AAL3":
@@ -59,27 +59,10 @@ for i in range(len(dire)):
                                 id_val = int(file[4:pos_underscore])
                             except ValueError:
                                 raise ValueError("Invalid ID extraction")
-                            
-                            pos_id = np.where(ids == id_val)[0]
-                            
-                            if len(pos_id) == 0:
-                                continue
-                            
-                            pos_id = pos_id[0]
-                            site = sites[pos_id]
-                            
-                            tr_values = {
-                                "BNI": 3.0, "EMC": 2.0, "ETH": 2.0, "GU": 2.0, "IP": 2.7, 
-                                "IU": 0.813, "KKI": 2.5, "KUL": 2.5, "NYU": 2.0, "OHSU": 2.5, "OILH": 0.475, 
-                                "SDSU": 2.0, "SU": 2.0, "TCD": 2.0, "UCD": 2.0, "UCLA": 3.0, "USM": 2.0, "MIA": 2.0
-                            }
-                        
-                            for key, tr in tr_values.items():
-                                if key in site:
-                                    TR = tr
-                            
-                            
+                                          
                             path_save_new = os.path.join(path_save,file[:pos_space])
+                            imgs = nib.load(path_data)
+                            TR = imgs.header.get_zooms()[-1]
                         
                             if os.path.isfile(path_data) and not os.path.exists(os.path.join(path_save_new,'ROISignals.npy')):
                                 try:
@@ -95,5 +78,6 @@ for i in range(len(dire)):
                                     if not os.path.exists(path_save_new):
                                         os.mkdir(path_save_new)
                                     np.save(os.path.join(path_save_new,'ROISignals.npy'), time_series)
+                                    np.save(os.path.join(path_save_new,'TR.npy'), TR)
                                 except:
                                     continue

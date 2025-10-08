@@ -4,34 +4,7 @@ from scipy.signal import resample
 import pandas as pd
 
 
-def resample_signal(signal,file,site):
-    if 'Caltech' in file or 'CMU_a' in file or 'SDSU' in file or 'Stanford' in file or 'UM' in file or 'Yale' in file or 'Trinity' in file or 'USM' in file or 'NYU' in file:
-        TR = 2.0
-    elif 'KKI' in file or 'OHSU' in file:
-        TR = 2.5
-    elif 'Leuven' in file:
-        TR = 1.6669999999999998
-    elif 'MaxMun' in file or 'UCLA' in file:
-        TR = 3
-    elif 'Olin' in file or 'Pitt' in file or 'CMU_b' in file:
-        TR = 1.5
-    elif 'SBL' in file:
-        TR = 2.2
-    elif 'no_filename' in file:
-        if 'CALTECH' in site or 'SDSU' in site or 'STANFORD' in site or 'UM' in site or 'YALE' in site or 'TRINITY' in site or 'USM' in site or 'NYU' in site:
-            TR = 2.0
-        elif 'KKI' in site or 'OHSU' in site:
-            TR = 2.5
-        elif 'LEUVEN' in site:
-            TR = 1.6669999999999998
-        elif 'MAX_MUN' in site or 'UCLA' in site:
-            TR = 3
-        elif 'OLIN' in site or 'PITT' in site:
-            TR = 1.5
-        elif 'SBL' in site:
-            TR = 2.2
-    else:
-        raise Exception('Did not find correspondance')
+def resample_signal(signal,file,TR):
     samples = signal.shape[0]
     duration = samples*TR/60
     if TR > 1.5:
@@ -77,7 +50,6 @@ genders = []
 durations = []
 for data in data_dir:
     pos00 = data.find('00')
-    #pos_task = data.find('_task')
     ID = data[pos00+2:pos00+7]
     pos_id = np.where(sub_id == int(ID))[0]
     if len(pos_id) != 1:
@@ -94,6 +66,7 @@ for data in data_dir:
     feature_sch = np.load(feature_dir_sch)
     feature_aal = np.load(feature_dir_aal)
     feature_a424 = np.load(feature_dir_a424)
+    TR = np.load(os.path.join(path_data_AAL3, data,'TR.npy'))
     if not np.any(np.all(feature_aicha == 0, axis=0)) and not np.any(np.all(feature_aal3 == 0, axis=0)) and not np.any(np.all(feature_bn == 0, axis=0)) and not np.any(np.all(feature_sch == 0, axis=0)) and not np.any(np.all(feature_aal == 0, axis=0)) and not np.any(np.all(feature_a424 == 0, axis=0)):
         file_id = file_ids[pos_id[0]]
         site = sites[pos_id[0]]

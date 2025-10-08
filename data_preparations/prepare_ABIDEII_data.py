@@ -4,21 +4,7 @@ from scipy.signal import resample
 import pandas as pd
 
 
-def resample_signal(signal,site):
-    if 'EMC' in site or 'ETH' in site or 'GU' in site or 'NYU' in site or 'SDSU' in site or 'SU' in site or 'TCD' in site or 'UCD' in site or 'USM' in site or 'MIA' in site:
-        TR = 2.0
-    elif 'BNI' in site or 'UCLA' in site:
-        TR = 3.0
-    elif 'OHSU' in site or 'KUL' in site or 'KKI' in site:
-        TR = 2.5
-    elif 'IU':
-        TR = 0.813
-    elif 'OILH' in site:
-        TR = 0.475
-    elif 'IP' in site:
-        TR = 2.7
-    else:
-        raise Exception('Did not find correspondance')
+def resample_signal(signal,TR):
     samples = signal.shape[0]
     duration = samples*TR/60
     if TR > 1.5:
@@ -81,17 +67,18 @@ for data in data_dir:
         feature_sch = np.load(feature_dir_sch)
         feature_aal = np.load(feature_dir_aal)
         feature_a424 = np.load(feature_dir_a424)
+        TR = np.load(os.path.join(path_data_AAL3, data,'TR.npy'))
         if not np.any(np.all(feature_aicha == 0, axis=0)) and not np.any(np.all(feature_aal3 == 0, axis=0)) and not np.any(np.all(feature_bn == 0, axis=0)) and not np.any(np.all(feature_sch == 0, axis=0)) and not np.any(np.all(feature_aal == 0, axis=0)) and not np.any(np.all(feature_a424 == 0, axis=0)):
             site = sites[pos_id[0]]
             classes.append(group[pos_id[0]])
             ages.append(age[pos_id[0]])
             genders.append(gender[pos_id[0]])
-            feature_aicha,duration = resample_signal(feature_aicha, site)          
-            feature_aal3,_ = resample_signal(feature_aal3, site)
-            feature_bn,_ = resample_signal(feature_bn, site)
-            feature_sch,_ = resample_signal(feature_sch, site)
-            feature_aal,_ = resample_signal(feature_aal, site)
-            feature_a424,_ = resample_signal(feature_a424, site)
+            feature_aicha,duration = resample_signal(feature_aicha, TR)          
+            feature_aal3,_ = resample_signal(feature_aal3, TR)
+            feature_bn,_ = resample_signal(feature_bn, TR)
+            feature_sch,_ = resample_signal(feature_sch, TR)
+            feature_aal,_ = resample_signal(feature_aal, TR)
+            feature_a424,_ = resample_signal(feature_a424, TR)
             durations.append(duration)
             if feature_aicha.shape[0] > max_size:
                 feature_aicha = feature_aicha[:max_size,:]

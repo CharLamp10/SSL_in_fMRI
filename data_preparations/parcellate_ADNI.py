@@ -4,7 +4,6 @@ import pandas as pd
 import numpy as np
 import nibabel as nib
 
-#FIX IF CONFOUNDS IS MISSING
 atlas = 'SCH'
 
 if atlas == "AAL3":
