@@ -1,6 +1,6 @@
 # SSL_in_fMRI
 This repository includes all code related to our paper: Generalizability of Self-Supervised Learning Methods for Brain Disorder Classification Using Resting-State fMRI datasets. The paper is currently under review. Code developed and tested in Python 3.11.8 using PyTorch 2.1.2. Below are some necessary requirements.
-'''python
+```python
 numpy == 1.26.4
 scikit-learn == 0.25.0
 pytorch-lightning == 1.9.5
@@ -8,7 +8,7 @@ nibabel == 5.2.1
 nilearn == 0.10.4
 lightning-bolts == 0.7.0
 pandas == 2.2.3
-'''
+```
 
 # Supervised Learning vs semi-supervised learning vs internal self-supervised learning vs external self-supervised learning
 ![Architecture Diagram](paper_plots/main_plot.png)
