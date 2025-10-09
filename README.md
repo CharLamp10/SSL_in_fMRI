@@ -41,7 +41,7 @@ The six atlases (SCH, AAL, AAL3, BN, AICHA and A424) can be downloaded from (htt
 - ADNI. Run the script data_preparations/prepare_ADNI_data.py using as inputs the path of the output directory from the data_preparations/parcellate_ADNI.py and an output directory
 
 # Prepare data for ST-HACL and BrainLM
-To prepare the data for the ST-HACL, one needs to run the script ... twice, once setting.... and once setting.... . To prepare data for BrainLM, one needs to run the script .... 6 times (corresponding to the six atlases), changing the variable atlas.
+To prepare the data for the ST-HACL, one needs to run the script prepare_data_for_ST_HACL.py twice, once setting mode = "preprocess" and once setting mode = "dataloader" . To prepare data for BrainLM, one needs to run the script prepare_data_for_BrainLM.py 6 times (corresponding to the six atlases), changing the variable atlas.
 
 For exact replication of our results, one can download our already prepared data from:  
 
@@ -122,7 +122,7 @@ python -m disorder_classification.disorder_classification_BrainLM \
   --preprocessing fmriprep \
   --path_data .../data \
   --path_pretrained .../source_code/BrainLM/pretrained_models/2023-06-06-22_15_00-checkpoint-1400 \
-  --path_coords .../HCP \
+  --path_coords .../SSL_in_fMRI/data_preparations/coords \
   --path_save .../FOLDER \
   --save_models \
   --save_results
@@ -159,7 +159,7 @@ python -m ABIDEII_classification.ABIDEII_classification_BrainLM \
   --preprocessing fmriprep \
   --path_data .../data \
   --path_pretrained .../source_code/BrainLM/pretrained_models/2023-06-06-22_15_00-checkpoint-1400 \
-  --path_coords .../HCP \
+  --path_coords .../SSL_in_fMRI/data_preparations/coords \
   --path_save .../FOLDER \
   --save_results
 ```
