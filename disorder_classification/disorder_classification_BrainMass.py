@@ -172,6 +172,8 @@ if __name__ == '__main__':
                         help='Path to the dataset')
     parser.add_argument('--path_save', type=str,
                         help='Path to save results')
+    parser.add_argument('--path_pretrained', type=str,
+                        help='Path where pretrained models from running BrainMass are saved')
     parser.add_argument('--mm', type=str, default='byol+clf+mse')
     parser.add_argument('--feature_dim', type=int, default=1024)
     parser.add_argument('--depth', type=int, default=16)
@@ -193,6 +195,7 @@ if __name__ == '__main__':
         'preprocessing': args.preprocessing,
         'path_data': args.path_data,
         'path_save': args.path_save,
+        'path_pretrained': args.path_pretrained,
         'atlas': args.atlas,
         'mm': args.mm,
         'feature_dim': args.feature_dim,
