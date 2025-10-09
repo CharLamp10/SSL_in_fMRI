@@ -10,10 +10,10 @@ lightning-bolts == 0.7.0
 pandas == 2.2.3
 '''
 
-#Supervised Learning vs semi-supervised learning vs internal self-supervised learning vs external self-supervised learning
+# Supervised Learning vs semi-supervised learning vs internal self-supervised learning vs external self-supervised learning
 ![Architecture Diagram](paper_plots/main_plot.png)
 
-#Examined methods
+# Examined methods
 ![Architecture Diagram](paper_plots/methods_plot.png)
 
 # Download preprocessed fMRI data
