@@ -8,6 +8,13 @@ nibabel == 5.2.1
 nilearn == 0.10.4
 lightning-bolts == 0.7.0
 pandas == 2.2.3
+datasets == 3.6.0
+torch-geometric == 2.5.2
+torch-scatter == 2.1.2
+torch-sparse == 0.6.18
+templateflow == 24.2.2
+transformers == 4.48.1
+arrow == 1.3.0
 ```
 
 # Supervised Learning vs semi-supervised learning vs internal self-supervised learning vs external self-supervised learning
@@ -41,14 +48,14 @@ The six atlases (SCH, AAL, AAL3, BN, AICHA and A424) can be downloaded from (htt
 - ADNI. Run the script data_preparations/prepare_ADNI_data.py using as inputs the path of the output directory from the data_preparations/parcellate_ADNI.py and an output directory
 
 # Prepare data for ST-HACL, BrainLM and FROG
-To prepare the data for the ST-HACL, one needs to run the script prepare_data_for_ST_HACL.py twice, once setting mode = "preprocess" and once setting mode = "dataloader" . To prepare data for BrainLM, one needs to run the script prepare_data_for_BrainLM.py 6 times (corresponding to the six atlases), changing the variable atlas. To prepare data for FROG, one needs to run the scripts: DataPreprocessing2_Similarity.py, DataPreprocessing3_Norm.py, DataPreprocessing4_Padding.py and DataPreprocessing5_Augment.py located at .../source_code/FROG2/DataPreprocessing. More details about where to download the folder source_code see below.
+To prepare the data for the ST-HACL, one needs to run the script prepare_data_for_ST_HACL.py twice, once setting mode = "preprocess" and once setting mode = "dataloader". To prepare data for BrainLM, one needs to run the script prepare_data_for_BrainLM.py 6 times (corresponding to the six atlases), changing the variable atlas. To prepare data for FROG, one needs to run the scripts: DataPreprocessing2_Similarity.py, DataPreprocessing3_Norm.py, DataPreprocessing4_Padding.py and DataPreprocessing5_Augment.py located at .../source_code/FROG2/DataPreprocessing. More details about where to download the folder source_code see below.
 
 For exact replication of our results, one can request our already preprocessed and parcellated data by contacting me at xaralabos10@hotmail.gr or charalampos.lamprou@ku.ac.ae.  
 
 **For all following scripts, it is important to use the same --path_save!!!**
 
 # Pretraining
-To train the different methods, please download the folder "source_code" from the following link:  and place it anywhere in your pc. This folder contains the original implementations of all the examined methods. Their scripts have been slightly modified to enable consistency across evaluation settings (K-fold CV), output structure etc. The important parts of the scripts e.g. model archtecture, training details etc have not been altered.
+To train the different methods, please download the folder "source_code" from the following link: https://drive.google.com/drive/folders/1YCL49ZZv4GRTT-5kVw39ZzI9y-4NHlVJ?usp=sharing and place it anywhere in your pc. This folder contains the original implementations of all the examined methods. Their scripts have been slightly modified to enable consistency across evaluation settings (K-fold CV), output structure etc. The important parts of the scripts e.g. model archtecture, training details etc have not been altered.
 
 To pretrain A-GCL, BraGCL, FROG, GCDA, ST-HACL, UCGL, VarCoNet navigate to the parent folder (SSL_in_fMRI) and run:
 ```python
@@ -181,6 +188,6 @@ Scripts to extract and plot results exist in the result_scripts folder. Running 
 - plot_results.py: takes as input the path where results are saved and plots the results.
 
 # Replicating our results
-All data produced by the abovementioned scripts can be downloaded from the following link: . Moreover, all our results and weights of our trained models can be downloaded from the following link: . The .npy files that inlude the results of ASD classification also include the IDs of the subjects used for training, validation and testing, at each fold of the 10-fold CV. In this way we enable future studies to directly compare their models to ours (by using the same subjects for training, validation and testing), thus eliminating the need to run our code from scratch. In contrast, one can directly use the results extracted from the abovementioned scripts, when applied to the files downloaded from the aforementioned link. 
+All results (models, predictions etc) produced by the abovementioned scripts can be downloaded from the following link: https://drive.google.com/drive/folders/1Yy6tSpcGLAl0i3JxTrqqqXQKqcuPHyBL?usp=sharing. The .pkl files that inlude the results of disorder classification also include the IDs of the subjects used for training, validation and testing, at each fold of the 10-fold CV. In this way we enable future studies to directly compare their models to ours (by using the same subjects for training, validation and testing), thus eliminating the need to run our code from scratch. In contrast, one can directly use the results extracted from the abovementioned scripts, when applied to the files downloaded from the aforementioned link. 
 
 If you have any inquiry, encouter an error or need help understanding how to use this repository don't hesitate to contact us at: xaralabos10@hotmail.gr or charalampos.lamprou@ku.ac.ae
