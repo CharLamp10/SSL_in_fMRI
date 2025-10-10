@@ -8,7 +8,7 @@ import numpy as np
 import os
 import torch.nn.functional as F
 from torch import nn
-from utils import BrainMassDataset2
+from utility_functions.utils import BrainMassDataset2
 from sklearn.metrics import roc_auc_score
 import pickle
 import argparse
@@ -85,11 +85,13 @@ def main(config):
                         mse_mask = config['mse_mask']).to(device)
     if config['model'] == 'finalEpoch':
         state_dict = torch.load(os.path.join(config['path_save'],'models',config['atlas'],'BrainMass','final_epoch_model.pth'))
+        model.target_network.load_state_dict(state_dict)
     elif config['model'] == 'bestEpoch':
         state_dict = torch.load(os.path.join(config['path_save'],'models',config['atlas'],'BrainMass','best_epoch_model.pth'))
+        model.target_network.load_state_dict(state_dict)
     elif config['model']  == 'givenWeights':
         state_dict = torch.load(config['path_pretrained'])
-    model.target_network.load_state_dict(state_dict['target_network_state_dict'])
+        model.target_network.load_state_dict(state_dict['target_network_state_dict'])
     data, y = forward_pass(model, test_loader, device)
     
     test_losses = []
@@ -104,12 +106,13 @@ def main(config):
             test_losses.append(test_loss)
             test_aucs.append(test_auc)
             test_probs.append(test_prob)
+            print('Seed: ' + str(i) + 'fold: ' + str(j))
         
     results = {}
     results['test_losses'] = test_losses
     results['test_aucs'] = test_aucs
     results['test_probs'] = test_probs
-    results['y_test'] = y
+    results['y_test'] = y.cpu().numpy()
     
     if config['save_results']:
         if not os.path.exists(os.path.join(config['path_save'],'results_ABIDEII', config['atlas'])):
@@ -150,7 +153,6 @@ if __name__ == '__main__':
         'path_data': args.path_data,
         'path_save': args.path_save,
         'path_pretrained': args.path_pretrained,
-        'atlas': args.atlas,
         'mm': args.mm,
         'feature_dim': args.feature_dim,
         'depth': args.depth,

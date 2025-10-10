@@ -131,43 +131,6 @@ class ABIDEDataset(Dataset):
         return x, y
     
     
-class ABIDEDataset_BAnD(Dataset):
-    def __init__(self, data, labels, path, max_length, mode):
-        self.data = data
-        self.labels = labels
-        self.path = path
-        self.max_length = max_length
-        self.mode = mode
-
-    def __len__(self):
-        return len(self.data)
-
-    def __getitem__(self, idx):
-        x = np.load(os.path.join(self.path,self.data[idx]))
-        if self.mode == 'train':
-            if x.shape[-1] < self.max_length:
-                repeats = (self.max_length // x.shape[-1]) + 1
-                x = np.tile(x, repeats)
-                x = x[:,:,:,:self.max_length]
-            else:
-                start_idx = np.random.randint(0, x.shape[-1] - self.max_length + 1)
-                x = x[:, :, :, start_idx:start_idx + self.max_length]
-        x = torch.tensor(x, dtype=torch.float32)
-        y = torch.tensor(self.labels[idx], dtype=torch.long)
-        return x, y
-    
-class ABIDEDatasetPFN(Dataset):
-    def __init__(self, data_paths, transform=None):
-        self.data_paths = data_paths
-
-    def __len__(self):
-        return len(self.data_paths)
-
-    def __getitem__(self, idx):
-        data = torch.load(self.data_paths[idx])      
-        return data
-    
-    
 def upper_triangular_cosine_similarity(x):
     N, M, D = x.shape
     x_norm = F.normalize(x, p=2, dim=-1)
@@ -194,40 +157,6 @@ def removeDuplicates(names,inds):
             inds[pos_name] = possible_pos[random.randint(0,len(possible_pos)-1)]
             non_common = list(set(non_common).symmetric_difference(set(names_batch)))
         return inds
-
-def test_augment(data,wind_sizes,num_winds,max_length):
-    windows_all = []
-    for wind_size in wind_sizes:
-        windows = []
-        step_size = (data.shape[0] - wind_size) // (num_winds - 1)
-        for i in range(0, step_size*num_winds,step_size):
-            temp = torch.zeros(max_length,data.shape[1])
-            temp[:wind_size] = data[i:i+wind_size]
-            windows.append(temp)
-        windows_all.append(torch.stack(windows))
-    return torch.cat(windows_all,dim=0)
-
-
-
-def test_augment_AE(data,wind_sizes,num_winds,max_length):
-    for wind_size in wind_sizes:
-        windows = []
-        step_size = (data.shape[0] - wind_size) // (num_winds - 1)
-        for i in range(0, step_size*num_winds,step_size):
-            temp = torch.zeros(max_length,data.shape[1])
-            temp[:wind_size] = data[i:i+wind_size]
-            windows.append(temp)
-    return torch.stack(windows)
-
-def test_augment_PFN(data,wind_sizes,num_winds,max_length):
-    windows_all = []
-    for wind_size in wind_sizes:
-        windows = []
-        step_size = (data.shape[0] - wind_size) // (num_winds - 1)
-        for i in range(0, step_size*num_winds,step_size):
-            windows.append(data[i:i+wind_size])
-        windows_all.append(torch.stack(windows).squeeze().permute(0,2,3,4,1))
-    return windows_all
 
 
 def augment(data, train_length_limits, device):
@@ -274,420 +203,6 @@ def augment(data, train_length_limits, device):
 
     return [data1, data2]
 
-'''
-def augment_hcp(data, train_length_limits, device):
-    max_length = train_length_limits[-1]   
-    data1 = []
-    data2 = []
-    
-    for dat in data:
-        dat = dat.to(device)
-        length1 = torch.randint(train_length_limits[0], train_length_limits[-1], (1,), device=device).item()
-        length2 = torch.randint(train_length_limits[0], train_length_limits[-1], (1,), device=device).item()
-        
-        a11 = length1 // 2 + 1
-        a12 = dat.shape[0] - (length1 // 2 + 2)
-        a21 = length2 // 2 + 1
-        a22 = dat.shape[0] - (length2 // 2 + 2)
-        
-        c1 = torch.randint(a11, a12 + 1, (1,), device=device).item() if a12 > a11 else a11
-        c2 = torch.randint(a21, a22 + 1, (1,), device=device).item() if a22 > a21 else a21  
-        
-        c1s = torch.zeros(100, device=device, dtype=torch.int64)
-        c2s = torch.zeros(100, device=device, dtype=torch.int64)
-        dists = torch.zeros(100, device=device, dtype=torch.int64)
-        
-        for i in range(100):
-            c1 = torch.randint(a11, a12 + 1, (1,), device=device).item() if a12 > a11 else a11
-            c2 = torch.randint(a21, a22 + 1, (1,), device=device).item() if a22 > a21 else a21
-            c1s[i] = c1
-            c2s[i] = c2
-            dists[i] = abs(c1 - c2)
-        
-        max_pos = torch.argmax(dists)
-        c1 = c1s[max_pos].item()
-        c2 = c2s[max_pos].item()
-        
-        temp = torch.zeros((max_length, dat.shape[1]), device=device)
-        if length1 % 2 == 0:
-            temp[:length1, :] = dat[c1 - length1 // 2:c1 + length1 // 2, :]
-        else:
-            temp[:length1, :] = dat[c1 - length1 // 2:c1 + length1 // 2 + 1, :]
-        data1.append(temp)
-        
-        temp = torch.zeros((max_length, dat.shape[1]), device=device)
-        if length2 % 2 == 0:
-            temp[:length2, :] = dat[c2 - length2 // 2:c2 + length2 // 2, :]
-        else:
-            temp[:length2, :] = dat[c2 - length2 // 2:c2 + length2 // 2 + 1, :]
-        data2.append(temp)
-        
-    data1 = torch.stack(data1, dim=0)
-    data2 = torch.stack(data2, dim=0)
-    
-    return [data1, data2]
-
-
-def augment_hcp_old(data, train_length_limits, device):
-    max_length = train_length_limits[-1]   
-    data1 = []
-    data2 = []
-    for dat in data:
-        length1 = random.randint(train_length_limits[0],train_length_limits[-1]-1)
-        length2 = random.randint(train_length_limits[0],train_length_limits[-1]-1)
-
-        a11 = int(length1/2+1)
-        a12 = dat.shape[0]-int(length1/2+2)
-        a21 = int(length2/2+1)
-        a22 = dat.shape[0]-int(length2/2+2)
-        if a12 > a11:
-            c1 = random.randint(a11,a12)
-        else:
-            c1 = a11
-        if a22 > a21:
-            c2 = random.randint(a21,a22)   
-        else:
-            c2 = a21  
-        counter = 0            
-        c1s = [c1]
-        c2s = [c2]
-        dists = [abs(c1 - c2)]
-        while counter < 100:
-            if a12 > a11:
-                c1 = random.randint(a11,a12)
-            else:
-                c1 = a11
-            if a22 > a21:
-                c2 = random.randint(a21,a22)   
-            else:
-                c2 = a21
-            c1s.append(c1)
-            c2s.append(c2)
-            dists.append(abs(c1 - c2))
-            counter = counter + 1
-        max_dist = max(dists)
-        max_pos = dists.index(max_dist)
-        c1 = c1s[max_pos]
-        c2 = c2s[max_pos]
-        temp = torch.zeros(max_length,dat.shape[1])
-        if length1 % 2 == 0:
-            temp[:length1,:] = dat[c1-int(length1/2):c1+int(length1/2),:]
-        else:
-            temp[:length1,:] = dat[c1-int(length1/2):c1+int(length1/2)+1,:]
-        data1.append(temp) 
-        temp = torch.zeros(max_length,dat.shape[1])
-        if length2 % 2 == 0:
-            temp[:length2,:] = dat[c2-int(length2/2):c2+int(length2/2),:]
-        else:
-            temp[:length2,:] = dat[c2-int(length2/2):c2+int(length2/2)+1,:]
-        data2.append(temp)
-    data1 = torch.stack(data1).to(device)
-    data2 = torch.stack(data2).to(device)
-    return [data1,data2]
-
-
-def augment_hcp_BO(data, train_length_limits, cat, device):
-    max_length = train_length_limits[-1]
-    min_length = train_length_limits[0]
-    if cat == 'DCSL' or cat == 'both':
-        data1 = []
-        data2 = []
-        for dat in data:
-            length = random.randint(min_length,max_length-1)
-            a1 = int(length/2+1)
-            a2 = dat.shape[0]-int(length/2+2)
-            if a2 > a1:
-                c1 = random.randint(a1,a2)
-                c2 = random.randint(a1,a2)
-            else:
-                c1 = a1
-                c2 = a2
-            counter = 0            
-            c1s = [c1]
-            c2s = [c2]
-            dists = [abs(c1 - c2)]
-            while counter < 100:
-                if a2 > a1:
-                    c1 = random.randint(a1,a2)
-                    c2 = random.randint(a1,a2)
-                else:
-                    c1 = a1
-                    c2 = a2
-                c1s.append(c1)
-                c2s.append(c2)
-                dists.append(abs(c1 - c2))
-                counter = counter + 1
-            max_dist = max(dists)
-            max_pos = dists.index(max_dist)
-            c1 = c1s[max_pos]
-            c2 = c2s[max_pos]
-            temp = torch.zeros(max_length,dat.shape[1])
-            if length % 2 == 0:
-                temp[:length,:] = dat[c1-int(length/2):c1+int(length/2),:]
-            else:
-                temp[:length,:] = dat[c1-int(length/2):c1+int(length/2)+1,:]
-            data1.append(temp) 
-            temp = torch.zeros(max_length,dat.shape[1])
-            if length % 2 == 0:
-                temp[:length,:] = dat[c2-int(length/2):c2+int(length/2),:]
-            else:
-                temp[:length,:] = dat[c2-int(length/2):c2+int(length/2)+1,:]
-            data2.append(temp)
-        data1 = torch.stack(data1).to(device)
-        data2 = torch.stack(data2).to(device)
-            
-    if cat == 'SCDL' or cat == 'both':
-        data3 = []
-        data4 = []
-        for dat in data:
-            length1 = random.randint(train_length_limits[0],train_length_limits[-1]-1)
-            length2 = random.randint(train_length_limits[0],train_length_limits[-1]-1)       
-            length = max([length1,length2])
-            a1 = int(length/2+1)
-            a2 = dat.shape[0]-int(length/2+1)
-            c = random.randint(a1,a2)
-            temp = torch.zeros(max_length,dat.shape[1])
-            if length1 % 2 == 0:
-                temp[:length1,:] = dat[c-int(length1/2):c+int(length1/2),:]
-            else:
-                temp[:length1,:] = dat[c-int(length1/2):c+int(length1/2)+1,:]
-            data3.append(temp) 
-            temp = torch.zeros(max_length,dat.shape[1])
-            if length2 % 2 == 0:
-                temp[:length2,:] = dat[c-int(length2/2):c+int(length2/2),:]
-            else:
-                temp[:length2,:] = dat[c-int(length2/2):c+int(length2/2)+1,:]
-            data4.append(temp)
-        data3 = torch.stack(data3).to(device)
-        data4 = torch.stack(data4).to(device)
-        
-    if cat == 'DCDL':
-        data1 = []
-        data2 = []
-        for dat in data:
-            length1 = random.randint(train_length_limits[0],train_length_limits[-1]-1)
-            length2 = random.randint(train_length_limits[0],train_length_limits[-1]-1)
-            
-            a11 = int(length1/2+1)
-            a12 = dat.shape[0]-int(length1/2+2)
-            a21 = int(length2/2+1)
-            a22 = dat.shape[0]-int(length2/2+2)
-            if a12 > a11:
-                c1 = random.randint(a11,a12)
-            else:
-                c1 = a11
-            if a22 > a21:
-                c2 = random.randint(a21,a22)   
-            else:
-                c2 = a21  
-            counter = 0            
-            c1s = [c1]
-            c2s = [c2]
-            dists = [abs(c1 - c2)]
-            while counter < 100:
-                if a12 > a11:
-                    c1 = random.randint(a11,a12)
-                else:
-                    c1 = a11
-                if a22 > a21:
-                    c2 = random.randint(a21,a22)   
-                else:
-                    c2 = a21
-                c1s.append(c1)
-                c2s.append(c2)
-                dists.append(abs(c1 - c2))
-                counter = counter + 1
-            max_dist = max(dists)
-            max_pos = dists.index(max_dist)
-            c1 = c1s[max_pos]
-            c2 = c2s[max_pos]
-            temp = torch.zeros(max_length,dat.shape[1])
-            if length1 % 2 == 0:
-                temp[:length1,:] = dat[c1-int(length1/2):c1+int(length1/2),:]
-            else:
-                temp[:length1,:] = dat[c1-int(length1/2):c1+int(length1/2)+1,:]
-            data1.append(temp) 
-            temp = torch.zeros(max_length,dat.shape[1])
-            if length2 % 2 == 0:
-                temp[:length2,:] = dat[c2-int(length2/2):c2+int(length2/2),:]
-            else:
-                temp[:length2,:] = dat[c2-int(length2/2):c2+int(length2/2)+1,:]
-            data2.append(temp)
-        data1 = torch.stack(data1).to(device)
-        data2 = torch.stack(data2).to(device)
-    return [data1,data2]
-
-
-
-def augment_old(data, train_length_limits, max_length, device):      
-    data1 = []
-    data2 = []
-    for dat in data:
-        zero_rows = torch.all(dat == 0, dim=1)
-        zero_row_indices = torch.where(zero_rows)[0]
-        if len(zero_row_indices) > 0:
-            dat = dat[:torch.min(zero_row_indices),:]
-        low_limit = train_length_limits[0]
-        up_limit = np.min([dat.shape[0], train_length_limits[1]])
-        length1 = random.randint(low_limit, up_limit-1)
-        length2 = random.randint(low_limit, up_limit-1)
-
-        a11 = int(length1/2+1)
-        a12 = dat.shape[0]-int(length1/2+2)
-        a21 = int(length2/2+1)
-        a22 = dat.shape[0]-int(length2/2+2)
-        if a12 > a11:
-            c1 = random.randint(a11,a12)
-        else:
-            c1 = a11
-        if a22 > a21:
-            c2 = random.randint(a21,a22)   
-        else:
-            c2 = a21
-        counter = 0            
-        c1s = [c1]
-        c2s = [c2]
-        dists = [abs(c1 - c2)]
-        while counter < 100:
-            if a12 > a11:
-                c1 = random.randint(a11,a12)
-            else:
-                c1 = a11
-            if a22 > a21:
-                c2 = random.randint(a21,a22)   
-            else:
-                c2 = a21
-            c1s.append(c1)
-            c2s.append(c2)
-            dists.append(abs(c1 - c2))
-            counter = counter + 1
-        max_dist = max(dists)
-        max_pos = dists.index(max_dist)
-        c1 = c1s[max_pos]
-        c2 = c2s[max_pos]
-        temp = torch.zeros(max_length,dat.shape[1])
-        if length1 % 2 == 0:
-            temp[:length1,:] = dat[c1-int(length1/2):c1+int(length1/2),:]
-        else:
-            temp[:length1,:] = dat[c1-int(length1/2):c1+int(length1/2)+1,:]
-        data1.append(temp) 
-        temp = torch.zeros(max_length,dat.shape[1])
-        if length2 % 2 == 0:
-            temp[:length2,:] = dat[c2-int(length2/2):c2+int(length2/2),:]
-        else:
-            temp[:length2,:] = dat[c2-int(length2/2):c2+int(length2/2)+1,:]
-        data2.append(temp)
-    data1 = torch.stack(data1).to(device)
-    data2 = torch.stack(data2).to(device)
-    return [data1,data2]
-
-
-def augment(data, train_length_limits, max_length, device):
-    data = data.to(device)  
-
-    batch_size, _, feat_dim = data.shape  # Extract batch size & feature dimension
-    data1 = torch.zeros((batch_size, max_length, feat_dim), device=device)
-    data2 = torch.zeros((batch_size, max_length, feat_dim), device=device)
-
-    for i, dat in enumerate(data):
-        zero_rows = torch.all(dat == 0, dim=1)
-        zero_row_indices = torch.where(zero_rows)[0]
-        if len(zero_row_indices) > 0:
-            dat = dat[:torch.min(zero_row_indices), :]
-
-        low_limit = train_length_limits[0]
-        up_limit = min(dat.shape[0], train_length_limits[1])
-
-        length1 = torch.randint(low_limit, up_limit, (1,), device=device).item()
-        length2 = torch.randint(low_limit, up_limit, (1,), device=device).item()
-
-        a11, a12 = length1 // 2 + 1, dat.shape[0] - length1 // 2 - 2
-        a21, a22 = length2 // 2 + 1, dat.shape[0] - length2 // 2 - 2
-
-        # Compute 100 alternative distances on GPU
-        c1_candidates = torch.randint(a11, max(a12, a11 + 1), (100,), device=device)
-        c2_candidates = torch.randint(a21, max(a22, a21 + 1), (100,), device=device)
-        dists = torch.abs(c1_candidates - c2_candidates)
-
-        # Select the maximum distance
-        max_pos = torch.argmax(dists).item()
-        c1, c2 = c1_candidates[max_pos].item(), c2_candidates[max_pos].item()
-
-        # Slice & store in preallocated tensors
-        if length1 % 2 == 0:
-            data1[i, :length1, :] = dat[c1 - length1 // 2 : c1 + length1 // 2, :]
-        else:
-            data1[i, :length1, :] = dat[c1 - length1 // 2 : c1 + length1 // 2 + 1, :]
-
-        if length2 % 2 == 0:
-            data2[i, :length2, :] = dat[c2 - length2 // 2 : c2 + length2 // 2, :]
-        else:
-            data2[i, :length2, :] = dat[c2 - length2 // 2 : c2 + length2 // 2 + 1, :]
-
-    return [data1, data2]
-
-
-def test_augment_overlap_old(data, wind_sizes, overlap, min_length, max_length):
-    zero_rows = torch.all(data == 0, dim=1)
-    zero_row_indices = torch.where(zero_rows)[0]
-    if len(zero_row_indices) > 0:
-        data = data[:torch.min(zero_row_indices),:]
-    windows_all = []
-    for i in range(len(wind_sizes)-1):
-        if int(data.shape[0]/wind_sizes[i+1]) >= min_length:
-            if wind_sizes[i] < min_length:
-                wind_size = random.randint(min_length,int(data.shape[0]/wind_sizes[i+1]))  
-            else:
-                wind_size = random.randint(int(data.shape[0]/wind_sizes[i]),int(data.shape[0]/wind_sizes[i+1]))  
-            windows = []
-            step_size = int(wind_size * (1 - overlap))
-            for i in range(0, data.shape[0] - wind_size + 1, step_size):
-                temp = torch.zeros(max_length, data.shape[1])
-                temp[:wind_size] = data[i:i + wind_size]
-                windows.append(temp)
-            windows_all.append(torch.stack(windows))
-        else:
-            continue
-                
-    return torch.cat(windows_all, dim=0)
-
-
-def test_augment_overlap(data, wind_sizes, overlap, min_length, max_length, device):
-    data = data.to(device)  
-
-    zero_rows = torch.all(data == 0, dim=1)
-    zero_row_indices = torch.where(zero_rows)[0]
-    if len(zero_row_indices) > 0:
-        data = data[:torch.min(zero_row_indices), :]
-
-    windows_all = []
-    data_len = data.shape[0]
-
-    for i in range(len(wind_sizes) - 1):
-        if data_len // wind_sizes[i+1] >= min_length:
-            wind_size_min = max(min_length, wind_sizes[i])
-            wind_size_max = min(data_len // wind_sizes[i+1], data_len)
-            wind_size = torch.randint(wind_size_min, wind_size_max + 1, (1,), device=device).item()
-
-            step_size = int(wind_size * (1 - overlap))
-            num_windows = max(1, (data_len - wind_size) // step_size + 1)
-
-            indices = torch.arange(0, num_windows * step_size, step_size, device=device).unsqueeze(1)
-            range_indices = torch.arange(wind_size, device=device).unsqueeze(0)
-            window_indices = indices + range_indices  # Shape: (num_windows, wind_size)
-
-            windows = data[window_indices]  # Gather windows using tensor indexing
-
-            # Pad windows to max_length (if needed)
-            pad_size = max_length - wind_size
-            if pad_size > 0:
-                pad_tensor = torch.zeros((windows.shape[0], pad_size, data.shape[1]), device=device)
-                windows = torch.cat((windows, pad_tensor), dim=1)
-
-            windows_all.append(windows)
-
-    return torch.cat(windows_all, dim=0) if windows_all else torch.empty(0, max_length, data.shape[1], device=device)
-'''
 
 def custom_train_test_split(X, y, test_size=0.15, random_state=None):
     if random_state is not None:
@@ -711,85 +226,6 @@ def custom_train_test_split(X, y, test_size=0.15, random_state=None):
 
     return X_train, X_val, y_train, y_val, train_indices, val_indices
 
-
-def repeat_to_fill(x):
-    batch_size, seq_len, num_channels = x.shape
-    new_x = torch.zeros_like(x)
-    for i in range(batch_size):
-        nonzero_rows = (x[i] != 0).any(dim=1)
-        N = nonzero_rows.sum().item()
-        if N == 0:
-            continue
-        signal = x[i, :N,:]
-        if seq_len // N > 1:
-            for i in range(seq_len // N):
-                if i == 0:
-                    new_signal = torch.concat((signal,signal),dim=0)
-                elif i < seq_len // N - 1:
-                    new_signal = torch.concat((new_signal,signal),dim=0)
-                else:
-                    new_signal = torch.concat((new_signal,signal[:seq_len-new_signal.shape[0],:]),dim=0)
-        elif seq_len // N == 1: 
-            new_signal = torch.concat((signal,signal[:seq_len-signal.shape[0],:]),dim=0)
-        else:
-            new_signal = signal
-        new_x[i] = new_signal
-    return new_x
-
-
-def PCC(X):
-    M, N = X.shape
-    mean = X.mean(dim=1, keepdim=True)
-    X_centered = X - mean
-    std = X_centered.std(dim=1, unbiased=True, keepdim=True)
-    std[std == 0] = 1
-    Z = X_centered / std
-    corr_matrix = torch.matmul(Z, Z.T) / (N - 1)
-    return corr_matrix
-
-def augment_VAE(data,a,b,device):
-    x = []
-    for dat in data:
-        length = random.randint(a, b)  # Random length in [a, b]
-        max_start = dat.shape[0] - length  # Ensure it fits within the tensor
-        start = random.randint(0, max_start)  # Random start index
-        dat = dat[start:start + length,:]
-        corr = PCC(dat.T)
-        triu_indices = torch.triu_indices(corr.shape[0], corr.shape[0], offset=1)
-        upper_triangular_values = corr[triu_indices[0], triu_indices[1]]
-        x.append(upper_triangular_values)
-    return torch.stack(x).float().to(device)
-
-
-def test_augment_PCC(data,wind_sizes,num_winds):
-    new_data = []
-    for wind_size in wind_sizes:
-        step_size = (data.shape[0] - wind_size) // (num_winds - 1)
-        for i in range(0, step_size*num_winds,step_size):
-            segment = data[i:i+wind_size]
-            corr = np.corrcoef(segment.T)
-            triu_indices = np.triu_indices(corr.shape[0], k=1)
-            upper_triangular_values = corr[triu_indices[0], triu_indices[1]]
-            new_data.append(upper_triangular_values)
-    return np.stack(new_data)
-
-
-def test_augment_dFC(data,wind_sizes,num_winds):
-    new_data = []
-    for wind_size in wind_sizes:
-        step_size = (data.shape[0] - wind_size) // (num_winds - 1)
-        for i in range(0, step_size*num_winds,step_size):
-            segment = data[i:i+wind_size]
-            G = np.corrcoef(segment.T)
-            G_inv = np.linalg.pinv(G)
-            I = np.eye(G.shape[0])
-            G_minus_I = G - I
-            diag_term = np.diag((G_minus_I @ G))
-            S = (G_minus_I + np.diag(diag_term)) @ G_inv
-            triu_indices = np.triu_indices(S.shape[0], k=1)
-            upper_triangular_values = S[triu_indices[0], triu_indices[1]]
-            new_data.append(upper_triangular_values)
-    return np.stack(new_data)
 
 def stratified_group_train_test_split(X, y, groups, test_size, random_state=None):
     group_to_indices = defaultdict(list)
@@ -851,26 +287,6 @@ class BraGCLDataset(Dataset_geo):
         return data,name
 
 
-class RelativeLossImprovement:
-    def __init__(self, patience=5, min_improvement=0.005):  # 0.5%
-        self.patience = patience
-        self.min_improvement = min_improvement
-        self.last_loss = None
-        self.counter = 0
-
-    def step(self, loss):
-        if self.last_loss is None:
-            self.last_loss = loss
-            return False
-        rel_change = (self.last_loss - loss) / max(abs(self.last_loss), 1e-8)
-        if rel_change < self.min_improvement:
-            self.counter += 1
-        else:
-            self.counter = 0
-            self.last_loss = loss
-        return self.counter >= self.patience
-
-
 class BatchSampler(Sampler):
     def __init__(self, names, batch_size, shuffle=True, drop_last=True):
         for i,name in enumerate(names):
@@ -918,23 +334,7 @@ class BatchSampler(Sampler):
 
     def __len__(self):
         return (len(self.unique_names) + self.batch_size - 1) // self.batch_size
-    
 
-def test_augment_BraGCL(data,wind_sizes,num_winds):
-    windows = []
-    for wind_size in wind_sizes:
-        step_size = (data.shape[0] - wind_size) // (num_winds - 1)
-        for i in range(0, step_size*num_winds,step_size):
-            temp = data[i:i+wind_size]
-            pcc = np.corrcoef(temp.T)
-            cor_adj = torch.Tensor(Adjacency_KNN(np.expand_dims(pcc, axis=0)))
-            bi_adj = torch.Tensor(Binary_adjacency(cor_adj))
-            edge_index, edge_attr = getEdgeIdxAttr(bi_adj[0])
-            g = Data(num_nodes=cor_adj.shape[1],x=bi_adj[0], edge_index=edge_index, edge_attr=edge_attr)
-            windows.append(g)
-    data_loader = DataLoader(windows, batch_size=len(windows))
-    windows = next(iter(data_loader))
-    return windows
 
 
 class GCDADataset(Dataset):
@@ -985,27 +385,6 @@ class GCDADataset2(Dataset):
         X = X.unsqueeze(0)
         label = torch.squeeze(torch.tensor(label, dtype=torch.long))
         return X, E, label
-
-
-def test_augment_GCDA(data,wind_sizes,num_winds):
-    windows = []
-    for wind_size in wind_sizes:
-        step_size = (data.shape[0] - wind_size) // (num_winds - 1)
-        for i in range(0, step_size*num_winds,step_size):
-            temp = data[i:i+wind_size]
-            pc = np.corrcoef(temp.T)
-            pc = np.nan_to_num(pc)
-            pc = abs(pc)              
-            E=pc.copy()
-            E=np.where(E >= 0.3, 1,0)
-            E = torch.from_numpy(E)
-            X = torch.from_numpy(pc)
-            E = E.unsqueeze(0)
-            X = X.unsqueeze(0)
-            windows.append((X,E))
-    windows = list(zip(*windows))
-    windows = [torch.stack(group, dim=0) for group in windows]
-    return windows
 
 
 def GCDA_dims(atlas):
@@ -1079,19 +458,7 @@ class UCGLDataset2(Dataset):
         label = self.labels[idx]
         data = torch.from_numpy(signal).unsqueeze(0).unsqueeze(-1)
         y = torch.squeeze(torch.tensor(label, dtype=torch.long))
-        return data, y
-
-
-def test_augment_UCGL(data,wind_sizes,num_winds):
-    windows_all = []
-    for wind_size in wind_sizes:
-        windows = []
-        step_size = (data.shape[0] - wind_size) // (num_winds - 1)
-        for i in range(0, step_size*num_winds,step_size):
-            temp = data[i:i+wind_size]
-            windows.append(torch.from_numpy(temp).float().unsqueeze(0).unsqueeze(-1))
-        windows_all.append(torch.stack(windows))
-    return windows_all    
+        return data, y  
 
 def LoadAllUCGL(signals):
     data_alla1 = None
@@ -1266,37 +633,6 @@ class AGCLDataset2(Dataset_geo):
         return data
 
 
-def test_augment_A_GCL(data,wind_sizes,num_winds):
-    windows = []
-    for wind_size in wind_sizes:
-        step_size = (data.shape[0] - wind_size) // (num_winds - 1)
-        for i in range(0, step_size*num_winds,step_size):
-            temp = data[i:i+wind_size]
-            pcc = np.corrcoef(temp.T)
-            alff_s5 = compute_alff_falff(temp, 1.5, 0.027, 0.01)
-            alff_s4 = compute_alff_falff(temp, 1.5, 0.073, 0.027)
-            alff_classic = compute_alff_falff(temp, 1.5, 0.08, 0.01)
-            alffs = np.stack([alff_s5, alff_s4, alff_classic])
-            alffs = (alffs - np.min(alffs))/(np.max(alffs) - np.min(alffs))
-            alffs = alffs.T
-            pcc -= np.eye(pcc.shape[0])
-            pcc /= np.max(np.abs(pcc))
-            pcc += np.eye(pcc.shape[0])  
-            x = np.nan_to_num(alffs)
-            x = torch.Tensor(x)
-            edge_index = pcc
-            edge_index = np.nan_to_num(edge_index)
-            edge_index_temp = sp.coo_matrix(edge_index)
-            edge_weight = torch.Tensor(edge_index_temp.data)
-
-            edge_index = torch.Tensor(edge_index)  
-            edge_index = edge_index.nonzero(as_tuple=False).t().contiguous()
-            g = Data(x=x, edge_index=edge_index, edge_weight=edge_weight,y=0)
-            windows.append(g)
-    data_loader = DataLoader(windows, batch_size=len(windows))
-    windows = next(iter(data_loader))
-    return windows
-
 class BrainMassDataset(Dataset):
 
     def __init__(self, signals = None, mask_way='mask',mask_len=10, time_len=30):
@@ -1343,20 +679,6 @@ class BrainMassDataset2(Dataset):
 
     def __len__(self):
         return len(self.signals)
-
-
-def test_augment_BrainMass(data,wind_sizes,num_winds):
-    correlation_measure = ConnectivityMeasure(kind='correlation')
-    windows = []
-    for wind_size in wind_sizes:
-        step_size = (data.shape[0] - wind_size) // (num_winds - 1)
-        for i in range(0, step_size*num_winds,step_size):
-            temp = data[i:i+wind_size]
-            correlation_matrix = correlation_measure.fit_transform(np.expand_dims(temp,axis=0))
-            correlation_matrix[correlation_matrix!=correlation_matrix]=0
-            windows.append(correlation_matrix[0])
-    windows = torch.from_numpy(np.stack(windows))
-    return windows
 
 
 class FROGDataset(Dataset):
@@ -1436,29 +758,6 @@ class FROGDataset(Dataset):
         return idd, torch.from_numpy(trans), torch.from_numpy(mask), torch.from_numpy(rec), torch.from_numpy(adj_coef) # [V T], [V T], [V V], [1,]
 
 
-def test_augment_FROG(data,wind_sizes,num_winds):
-    time_windows = []
-    adj_windows = []
-    for wind_size in wind_sizes:
-        time_wind = []
-        adj_wind = []
-        step_size = (data.shape[0] - wind_size) // (num_winds - 1)
-        for i in range(0, step_size*num_winds,step_size):
-            temp = data[i:i+wind_size].T
-            adj_coef = np.corrcoef(temp)
-            adj_coef[adj_coef<0.0] = 0.0
-            I = np.eye(adj_coef.shape[0])
-            adj_coef = adj_coef + I
-            d = adj_coef.sum(1)
-            D = np.diag(np.power(d, -0.5))
-            adj_coef = np.matmul(np.matmul(D, adj_coef), D)
-            temp = (temp - np.mean(temp)) / np.std(temp)
-            time_wind.append(temp)
-            adj_wind.append(adj_coef)
-        time_windows.append(torch.from_numpy(np.stack(time_wind)).type('torch.FloatTensor'))
-        adj_windows.append(torch.from_numpy(np.stack(adj_wind)).type('torch.FloatTensor'))
-    return time_windows, adj_windows
-
 
 class FROGDataset2(Dataset):
 
@@ -1486,27 +785,6 @@ class FROGDataset2(Dataset):
     def __len__(self):
         return len(self.signals)
     
-def test_augment_BrainLM(data,wind_sizes,num_winds,data_median_per_voxel,IQR,filename,ID):
-    test_dataset_dict = {
-        "Raw_Recording": [],
-        "Voxelwise_RobustScaler_Normalized_Recording": [],
-        "Filename": [],
-        "Patient ID": [],
-        "temp": []
-    }
-    for wind_size in wind_sizes:
-        step_size = (data.shape[0] - wind_size) // (num_winds - 1)
-        for i in range(0, step_size*num_winds,step_size):
-            wind = data[i:i+wind_size]
-            wind_norm = wind - np.mean(wind, axis=0, keepdims=True)
-            wind_norm = (wind_norm - data_median_per_voxel)/IQR
-            test_dataset_dict["Raw_Recording"].append(wind)
-            test_dataset_dict["Voxelwise_RobustScaler_Normalized_Recording"].append(wind_norm)
-            test_dataset_dict["Filename"].append(filename)
-            test_dataset_dict["Patient ID"].append(ID)
-            test_dataset_dict["temp"].append(0)
-    arrow_test_dataset = arrowDataset.from_dict(test_dataset_dict)
-    return arrow_test_dataset
 
 class BrainLMDataset(Dataset):
 
@@ -1543,30 +821,6 @@ class BrainLMDataset(Dataset):
 
     def __len__(self):
         return len(self.signals)
-    
-    
-def test_augment_BrainNetworkCL(data,wind_sizes,num_winds):
-    graphs = []
-    for wind_size in wind_sizes:
-        step_size = (data.shape[0] - wind_size) // (num_winds - 1)
-        for i in range(0, step_size*num_winds,step_size):
-            temp = data[i:i+wind_size].T
-            correlation = np.corrcoef(temp)
-            min_max_scaler = MinMaxScaler()
-            scaled_txt_array = min_max_scaler.fit_transform(correlation.T)
-            array = scaled_txt_array.T
-            abs_array = abs(array)
-            baseline = np.quantile(abs_array, 1 - 0.15)
-            abs_array[abs_array < baseline] = 0
-            arr_sparse = sparse.csr_matrix(abs_array)
-            graph = dgl.from_scipy(arr_sparse)
-            #DGL
-            min_max_scaler = MinMaxScaler()
-            scaled_array = min_max_scaler.fit_transform(array.T)
-            array = scaled_array.T
-            graph.ndata['feat'] = torch.from_numpy(array)
-            graphs.append(graph)
-    return dgl.batch(graphs)
 
 
 class BrainNetworkCLDataset(Dataset):

@@ -2,11 +2,11 @@ parent_path = r'/home/student1/Desktop/Charalampos_Lamprou/VarCoNet_extTest_extr
 import sys
 sys.path.append(parent_path)
 from BrainLM2.brainlm_mae.modeling_brainlm import BrainLMForPretraining
-from utils import BrainLMDataset, stratified_group_train_test_split
+from utility_functions.utils import BrainLMDataset, stratified_group_train_test_split
 import numpy as np
 import torch
 import os
-from classifier import LREvaluator
+from utility_functions.classifier import LREvaluator
 import pickle
 from sklearn.model_selection import train_test_split, StratifiedKFold
 from datasets import load_from_disk
@@ -138,8 +138,6 @@ def main(config):
     y_duplicate = y[pos_duplicates]
     y = y[pos_unique]
     
-    #data_median_per_voxel = np.load(os.path.join(config['path_stats'],'data_median_per_voxel_' + config['atlas'] + '.npy'))
-    #IQR = np.load(os.path.join(config['path_stats'],'IQR_' + config['atlas'] + '.npy'))
     coords_ds = load_from_disk(os.path.join(config['path_coords'], 'BrainLM', config['atlas'], 'Brain_Region_Coordinates'))
     device = torch.device(config['device']) if torch.cuda.is_available() else torch.device("cpu")
     
@@ -248,7 +246,7 @@ if __name__ == '__main__':
         'path_save': args.path_save,
         'path_pretrained': args.path_pretrained,
         'path_coords': args.path_coords,
-        'epochs_cls': args.epochs,
+        'epochs_cls': args.epochs_cls,
         'batch_size': args.batch_size,
         'lr_cls': args.lr_cls,
         'num_classes': args.num_classes,

@@ -6,9 +6,9 @@ from A_GCL2.unsupervised.learning.ginfominmax import GInfoMinMax
 from torch_geometric.loader import DataLoader
 import numpy as np
 import torch
-from utils import AGCLDataset2, stratified_group_train_test_split
+from utility_functions.utils import AGCLDataset2, stratified_group_train_test_split
 import os
-from classifier import LREvaluator
+from utility_functions.classifier import LREvaluator
 import pickle
 from sklearn.model_selection import train_test_split, StratifiedKFold
 import argparse
@@ -192,7 +192,7 @@ if __name__ == '__main__':
         'emb_dim': args.emb_dim,
         'mlp_edge_model_dim': args.mlp_edge_model_dim,
         'drop_ratio': args.drop_ratio,
-        'epochs_cls': args.epochs,
+        'epochs_cls': args.epochs_cls,
         'batch_size': args.batch_size,
         'lr_cls': args.lr_cls,
         'num_classes': args.num_classes,

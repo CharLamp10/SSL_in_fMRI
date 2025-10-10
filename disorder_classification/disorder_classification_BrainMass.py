@@ -5,9 +5,9 @@ from torch_geometric.loader import DataLoader
 import numpy as np
 import torch
 from BrainMass2.byol_trainer import BYOLTrainer
-from utils import BrainMassDataset2, stratified_group_train_test_split
+from utility_functions.utils import BrainMassDataset2, stratified_group_train_test_split
 import os
-from classifier import LREvaluator
+from utility_functions.classifier import LREvaluator
 import pickle
 from sklearn.model_selection import train_test_split, StratifiedKFold
 import argparse
@@ -85,11 +85,13 @@ def main(config):
                         mse_mask = config['mse_mask']).to(device)
     if config['model'] == 'finalEpoch':
         state_dict = torch.load(os.path.join(config['path_save'],'models',config['atlas'],'BrainMass','final_epoch_model.pth'))
+        model.target_network.load_state_dict(state_dict)
     elif config['model'] == 'bestEpoch':
         state_dict = torch.load(os.path.join(config['path_save'],'models',config['atlas'],'BrainMass','best_epoch_model.pth'))
+        model.target_network.load_state_dict(state_dict)
     elif config['model']  == 'givenWeights':
         state_dict = torch.load(config['path_pretrained'])
-    model.target_network.load_state_dict(state_dict['target_network_state_dict'])
+        model.target_network.load_state_dict(state_dict['target_network_state_dict'])
     
     dataset = BrainMassDataset2(data, y)
     loader = DataLoader(dataset, batch_size=config['batch_size'])
@@ -196,7 +198,6 @@ if __name__ == '__main__':
         'path_data': args.path_data,
         'path_save': args.path_save,
         'path_pretrained': args.path_pretrained,
-        'atlas': args.atlas,
         'mm': args.mm,
         'feature_dim': args.feature_dim,
         'depth': args.depth,
@@ -204,7 +205,7 @@ if __name__ == '__main__':
         'clf_mask': args.clf_mask,
         'mse_mask': args.mse_mask,
         'm': args.m,
-        'epochs_cls': args.epochs,
+        'epochs_cls': args.epochs_cls,
         'batch_size': args.batch_size,
         'lr_cls': args.lr_cls,
         'num_classes': args.num_classes,

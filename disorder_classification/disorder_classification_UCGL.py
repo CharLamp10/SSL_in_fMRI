@@ -5,9 +5,9 @@ from torch.utils.data import DataLoader
 import numpy as np
 import torch
 from pretext_code.fine_tune_model import Task_specific_model
-from utils import UCGLDataset2, stratified_group_train_test_split, GroupedBatchSampler
+from utility_functions.utils import UCGLDataset2, stratified_group_train_test_split, GroupedBatchSampler
 import os
-from classifier import LREvaluator
+from utility_functions.classifier import LREvaluator
 import pickle
 from sklearn.model_selection import train_test_split, StratifiedKFold
 import argparse
@@ -183,7 +183,7 @@ if __name__ == '__main__':
         'path_save': args.path_save,
         'dim': args.dim,
         'pred_dim': args.pred_dim,
-        'epochs_cls': args.epochs,
+        'epochs_cls': args.epochs_cls,
         'batch_size': args.batch_size,
         'lr_cls': args.lr_cls,
         'num_classes': args.num_classes,

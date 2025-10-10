@@ -5,9 +5,9 @@ from GCDA_code import fine_tune_model
 from torch.utils.data import DataLoader
 import numpy as np
 import torch
-from utils import GCDADataset2, stratified_group_train_test_split
+from utility_functions.utils import GCDADataset2, stratified_group_train_test_split
 import os
-from classifier import LREvaluator
+from utility_functions.classifier import LREvaluator
 import pickle
 from sklearn.model_selection import train_test_split, StratifiedKFold
 import argparse
@@ -192,7 +192,7 @@ if __name__ == '__main__':
         'path_save': args.path_save,
         'GIN_hidden_dim': args.GIN_hidden_dim,
         'GIN_num_layers': args.GIN_num_layers,
-        'epochs_cls': args.epochs,
+        'epochs_cls': args.epochs_cls,
         'batch_size': args.batch_size,
         'lr_cls': args.lr_cls,
         'num_classes': args.num_classes,

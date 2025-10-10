@@ -4,9 +4,9 @@ import numpy as np
 import os
 import torch.nn.functional as F
 from torch import nn
-from utils import ABIDEDataset
+from utility_functions.utils import ABIDEDataset
 from sklearn.metrics import roc_auc_score
-from model import VarCoNet
+from utility_functions.model import VarCoNet
 import pickle
 import argparse
 
@@ -89,12 +89,13 @@ def main(config):
             test_losses.append(test_loss)
             test_aucs.append(test_auc)
             test_probs.append(test_prob)
+            print('Seed: ' + str(i) + 'fold: ' + str(j))
         
     results = {}
     results['test_losses'] = test_losses
     results['test_aucs'] = test_aucs
     results['test_probs'] = test_probs
-    results['y_test'] = y
+    results['y_test'] = y.cpu().numpy()
     
     if config['save_results']:
         if not os.path.exists(os.path.join(config['path_save'],'results_ABIDEII', config['atlas'])):
@@ -114,6 +115,7 @@ if __name__ == '__main__':
                         help='Path to the dataset')
     parser.add_argument('--path_save', type=str,
                         help='Path to save results')
+    parser.add_argument('--max_length', type=int, default=440)
     parser.add_argument('--layers', type=int, default=1)
     parser.add_argument('--dim_feedforward', type=int, default=1024)
     parser.add_argument('--batch_size', type=int, default=64)
@@ -127,6 +129,7 @@ if __name__ == '__main__':
         'preprocessing': args.preprocessing,
         'path_data': args.path_data,
         'path_save': args.path_save,
+        'max_length': args.max_length,
         'model_config': {
             'layers': args.layers,
             'dim_feedforward': args.dim_feedforward

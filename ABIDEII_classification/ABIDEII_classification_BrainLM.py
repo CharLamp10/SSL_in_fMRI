@@ -8,7 +8,7 @@ import numpy as np
 import os
 import torch.nn.functional as F
 from torch import nn
-from utils import BrainLMDataset
+from utility_functions.utils import BrainLMDataset
 from sklearn.metrics import roc_auc_score
 import math
 import pickle
@@ -113,7 +113,19 @@ def main(config):
     data_list = np.load(os.path.join(path, dataset_name + '_nilearn_' + config['atlas'] + '.npz'))
     test_data = []
     for key in data_list:
-        test_data.append(data_list[key])
+        dat = data_list[key]
+        mask = ~np.all(dat == 0, axis=1)
+        dat_non_zero = dat[mask]
+        dat_non_zero = dat_non_zero - np.mean(dat_non_zero, axis=0, keepdims=True)
+        dat[mask] = dat_non_zero
+        test_data.append(dat)
+     
+    data_all = np.concatenate(test_data)
+    mask = ~np.all(data_all == 0, axis=1)
+    data_all = data_all[mask]
+    data_median_per_voxel = np.median(data_all,axis=0)
+    quartiles = np.nanpercentile(data_all, [25, 75], axis=0)
+    IQR = quartiles[1,:]-quartiles[0,:]  
         
     names = []
     with open(os.path.join(path, dataset_name + '_nilearn_names.txt'), 'r') as f:
@@ -122,8 +134,6 @@ def main(config):
     
     y = np.load(os.path.join(path, dataset_name + '_nilearn_classes.npy'))  
     
-    data_median_per_voxel = np.load(os.path.join(config['path_stats'],'data_median_per_voxel_' + config['atlas'] + '.npy'))
-    IQR = np.load(os.path.join(config['path_stats'],'IQR_' + config['atlas'] + '.npy'))
     coords_ds = load_from_disk(os.path.join(config['path_coords'], 'BrainLM', config['atlas'], 'Brain_Region_Coordinates'))
     device = torch.device(config['device']) if torch.cuda.is_available() else torch.device("cpu")
     
@@ -151,12 +161,13 @@ def main(config):
             test_losses.append(test_loss)
             test_aucs.append(test_auc)
             test_probs.append(test_prob)
+            print('Seed: ' + str(i) + 'fold: ' + str(j))
         
     results = {}
     results['test_losses'] = test_losses
     results['test_aucs'] = test_aucs
     results['test_probs'] = test_probs
-    results['y_test'] = y
+    results['y_test'] = y.cpu().numpy()
     
     if config['save_results']:
         if not os.path.exists(os.path.join(config['path_save'],'results_ABIDEII', config['atlas'])):

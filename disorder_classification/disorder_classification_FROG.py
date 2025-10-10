@@ -5,9 +5,9 @@ from torch_geometric.loader import DataLoader
 import numpy as np
 import torch
 from FROG2.Model_GNN import Autoencoder
-from utils import FROGDataset2, stratified_group_train_test_split
+from utility_functions.utils import FROGDataset2, stratified_group_train_test_split
 import os
-from classifier import LREvaluator
+from utility_functions.classifier import LREvaluator
 import pickle
 from sklearn.model_selection import train_test_split, StratifiedKFold
 import argparse
@@ -184,7 +184,7 @@ if __name__ == '__main__':
         'preprocessing': args.preprocessing,
         'path_data': args.path_data,
         'path_save': args.path_save,
-        'epochs_cls': args.epochs,
+        'epochs_cls': args.epochs_cls,
         'batch_size': args.batch_size,
         'lr_cls': args.lr_cls,
         'num_classes': args.num_classes,

@@ -9,7 +9,7 @@ import numpy as np
 import os
 import torch.nn.functional as F
 from torch import nn
-from utils import AGCLDataset2
+from utility_functions.utils import AGCLDataset2
 from sklearn.metrics import roc_auc_score
 import pickle
 import argparse
@@ -94,12 +94,13 @@ def main(config):
             test_losses.append(test_loss)
             test_aucs.append(test_auc)
             test_probs.append(test_prob)
+            print('Seed: ' + str(i) + 'fold: ' + str(j))
         
     results = {}
     results['test_losses'] = test_losses
     results['test_aucs'] = test_aucs
     results['test_probs'] = test_probs
-    results['y_test'] = y
+    results['y_test'] = y.cpu().numpy()
     
     if config['save_results']:
         if not os.path.exists(os.path.join(config['path_save'],'results_ABIDEII', config['atlas'])):
@@ -143,7 +144,6 @@ if __name__ == '__main__':
         'batch_size': args.batch_size,
         'num_classes': args.num_classes,
         'device': args.device,
-        'save_models': args.save_models,
         'save_results': args.save_results
         }
     atlases = ['SCH', 'AAL', 'AAL3', 'BN', 'AICHA', 'A424']

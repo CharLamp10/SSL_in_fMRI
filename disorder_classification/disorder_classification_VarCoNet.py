@@ -1,10 +1,10 @@
 from torch.utils.data import DataLoader
 import numpy as np
 import torch
-from model import VarCoNet
-from utils import ABIDEDataset, stratified_group_train_test_split
+from utility_functions.model import VarCoNet
+from utility_functions.utils import ABIDEDataset, stratified_group_train_test_split
 import os
-from classifier import LREvaluator
+from utility_functions.classifier import LREvaluator
 import pickle
 from sklearn.model_selection import train_test_split, StratifiedKFold
 import argparse
@@ -161,6 +161,7 @@ if __name__ == '__main__':
                         help='Path to the dataset')
     parser.add_argument('--path_save', type=str,
                         help='Path to save results')
+    parser.add_argument('--max_length', type=int, default=440)
     parser.add_argument('--layers', type=int, default=1)
     parser.add_argument('--dim_feedforward', type=int, default=1024)
     parser.add_argument('--epochs_cls', type=int, default=5000)
@@ -177,11 +178,12 @@ if __name__ == '__main__':
         'preprocessing': args.preprocessing,
         'path_data': args.path_data,
         'path_save': args.path_save,
+        'max_length': args.max_length,
         'model_config': {
             'layers': args.layers,
             'dim_feedforward': args.dim_feedforward
             },
-        'epochs_cls': args.epochs,
+        'epochs_cls': args.epochs_cls,
         'batch_size': args.batch_size,
         'lr_cls': args.lr_cls,
         'num_classes': args.num_classes,

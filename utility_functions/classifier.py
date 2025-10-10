@@ -1,7 +1,7 @@
 import torch
 from torch import nn
 from torch.optim import Adam
-from evaluation import BaseEvaluator
+from utility_functions.evaluation import BaseEvaluator
 from sklearn.metrics import roc_auc_score
 import torch.nn.functional as F
 from torch.nn import Linear
@@ -46,8 +46,6 @@ class LREvaluator(BaseEvaluator):
             weights = 1.0 / class_counts
             weights = weights / weights.sum()
             criterion = nn.CrossEntropyLoss(weight=weights.to(device))
-        if torch.isnan(X_train).any():
-            print('--------------------------------NaN---------------------------------------')
         
         for epoch in range(1,self.num_epochs):            
             classifier.train()

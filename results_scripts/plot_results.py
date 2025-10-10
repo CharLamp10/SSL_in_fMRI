@@ -5,7 +5,7 @@ from sklearn.metrics import f1_score,roc_curve
 import pandas as pd
 import matplotlib.pyplot as plt
 
-path_results = r'/home/student1/Desktop/Charalampos_Lamprou/VarCoNet_extTest_results'
+path_results = r'.../SSL_in_fMRI_results'
 
 if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
     rows = []
@@ -36,9 +36,9 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                 with open(os.path.join(path_results,'results_' + dataset, atlas,'BrainMass_givenWeights_results.pkl'), 'rb') as f:
                     test_result_BrainMass_given = pickle.load(f)
             with open(os.path.join(path_results,'results_' + dataset, atlas,'ST_HACL_finalEpoch_results.pkl'), 'rb') as f:
-                test_result_BrainNetworkCL_best = pickle.load(f)
+                test_result_ST_HACL_best = pickle.load(f)
             with open(os.path.join(path_results,'results_' + dataset, atlas,'ST_HACL_bestEpoch_results.pkl'), 'rb') as f:
-                test_result_BrainNetworkCL_final = pickle.load(f)
+                test_result_ST_HACL_final = pickle.load(f)
             with open(os.path.join(path_results,'results_' + dataset, atlas,'FROG_finalEpoch_results.pkl'), 'rb') as f:
                 test_result_FROG_best = pickle.load(f)
             with open(os.path.join(path_results,'results_' + dataset, atlas,'FROG_bestEpoch_results.pkl'), 'rb') as f:
@@ -462,14 +462,14 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                 BrainMass_test_f1 = BrainMass_test_f1*100
                 del val_losses_best, val_losses_final, val_losses_given, val_aucs_best, val_aucs_final, val_aucs_given, val_f1_best, val_f1_final, val_f1_given, test_losses_best, test_losses_final, test_losses_given, test_aucs_best, test_aucs_final, test_aucs_given, test_f1_best, test_f1_final, test_f1_given
                 
-                '''-----------------------------------------BrainNetworkCL--------------------------------------------------'''
+                '''-----------------------------------------ST_HACL--------------------------------------------------'''
                 val_losses_best = np.zeros((100,))   
                 val_aucs_best = np.zeros((100,))  
                 val_f1_best = np.zeros((100,))  
                 test_losses_best = np.zeros((100,))   
                 test_aucs_best = np.zeros((100,))  
                 test_f1_best = np.zeros((100,))  
-                for i,test in enumerate(test_result_BrainNetworkCL_best['results']):
+                for i,test in enumerate(test_result_ST_HACL_best['results']):
                     val_aucs_best[i] = test['best_val_auc']
                     val_losses_best[i] = test['best_val_loss']
                     val_prob = test['val_probs']
@@ -499,7 +499,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                 test_losses_final = np.zeros((100,))   
                 test_aucs_final = np.zeros((100,))  
                 test_f1_final = np.zeros((100,))  
-                for i,test in enumerate(test_result_BrainNetworkCL_final['results']):
+                for i,test in enumerate(test_result_ST_HACL_final['results']):
                     val_aucs_final[i] = test['best_val_auc']
                     val_losses_final[i] = test['best_val_loss']
                     val_prob = test['val_probs']
@@ -524,24 +524,24 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                     test_f1_final[i] = f1_score(y_test, test_prob)
                 
                 if np.mean(test_aucs_best) + np.mean(test_f1_best) > np.mean(test_aucs_final) + np.mean(test_f1_final):      
-                    BrainNetworkCL_val_losses = val_losses_best
-                    BrainNetworkCL_val_aucs = val_aucs_best
-                    BrainNetworkCL_val_f1 = val_f1_best
-                    BrainNetworkCL_test_losses = test_losses_best
-                    BrainNetworkCL_test_aucs = test_aucs_best
-                    BrainNetworkCL_test_f1 = test_f1_best
+                    ST_HACL_val_losses = val_losses_best
+                    ST_HACL_val_aucs = val_aucs_best
+                    ST_HACL_val_f1 = val_f1_best
+                    ST_HACL_test_losses = test_losses_best
+                    ST_HACL_test_aucs = test_aucs_best
+                    ST_HACL_test_f1 = test_f1_best
                 else:
-                    BrainNetworkCL_val_losses = val_losses_final
-                    BrainNetworkCL_val_aucs = val_aucs_final
-                    BrainNetworkCL_val_f1 = val_f1_final
-                    BrainNetworkCL_test_losses = test_losses_final
-                    BrainNetworkCL_test_aucs = test_aucs_final
-                    BrainNetworkCL_test_f1 = test_f1_final
+                    ST_HACL_val_losses = val_losses_final
+                    ST_HACL_val_aucs = val_aucs_final
+                    ST_HACL_val_f1 = val_f1_final
+                    ST_HACL_test_losses = test_losses_final
+                    ST_HACL_test_aucs = test_aucs_final
+                    ST_HACL_test_f1 = test_f1_final
                 
-                BrainNetworkCL_val_aucs = BrainNetworkCL_val_aucs*100
-                BrainNetworkCL_val_f1 = BrainNetworkCL_val_f1*100
-                BrainNetworkCL_test_aucs = BrainNetworkCL_test_aucs*100
-                BrainNetworkCL_test_f1 = BrainNetworkCL_test_f1*100
+                ST_HACL_val_aucs = ST_HACL_val_aucs*100
+                ST_HACL_val_f1 = ST_HACL_val_f1*100
+                ST_HACL_test_aucs = ST_HACL_test_aucs*100
+                ST_HACL_test_f1 = ST_HACL_test_f1*100
                 del val_losses_best, val_losses_final, val_aucs_best, val_aucs_final, val_f1_best, val_f1_final, test_losses_best, test_losses_final, test_aucs_best, test_aucs_final, test_f1_best, test_f1_final
                 
                 '''-----------------------------------------FROG--------------------------------------------------'''
@@ -877,7 +877,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                 '''-----------------------------------------A-GCL--------------------------------------------------'''
                 test_losses_best = np.array(test_result_A_GCL_best['test_losses'])
                 test_aucs_best = np.array(test_result_A_GCL_best['test_aucs'])
-                y_test = test_result_A_GCL_best['y_test'].cpu().numpy()
+                y_test = test_result_A_GCL_best['y_test']
                 test_f1_best = np.zeros((100,))  
                 for i,test_prob in enumerate(test_result_A_GCL_best['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -890,7 +890,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                     
                 test_losses_final = np.array(test_result_A_GCL_final['test_losses'])
                 test_aucs_final = np.array(test_result_A_GCL_final['test_aucs'])
-                y_test = test_result_A_GCL_final['y_test'].cpu().numpy()
+                y_test = test_result_A_GCL_final['y_test']
                 test_f1_final = np.zeros((100,))  
                 for i,test_prob in enumerate(test_result_A_GCL_final['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -917,7 +917,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                 '''-----------------------------------------BraGCL--------------------------------------------------'''
                 test_losses_best = np.array(test_result_BraGCL_best['test_losses'])
                 test_aucs_best = np.array(test_result_BraGCL_best['test_aucs'])
-                y_test = test_result_BraGCL_best['y_test'].cpu().numpy()
+                y_test = test_result_BraGCL_best['y_test']
                 test_f1_best = np.zeros((100,))  
                 for i,test_prob in enumerate(test_result_BraGCL_best['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -930,7 +930,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                     
                 test_losses_final = np.array(test_result_BraGCL_final['test_losses'])
                 test_aucs_final = np.array(test_result_BraGCL_final['test_aucs'])
-                y_test = test_result_BraGCL_final['y_test'].cpu().numpy()
+                y_test = test_result_BraGCL_final['y_test']
                 test_f1_final = np.zeros((100,))  
                 for i,test_prob in enumerate(test_result_BraGCL_final['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -957,7 +957,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                 '''-----------------------------------------BrainLM--------------------------------------------------'''
                 test_losses_best = np.array(test_result_BrainLM_best['test_losses'])
                 test_aucs_best = np.array(test_result_BrainLM_best['test_aucs'])
-                y_test = test_result_BrainLM_best['y_test'].cpu().numpy()
+                y_test = test_result_BrainLM_best['y_test']
                 test_f1_best = np.zeros((100,))  
                 for i,test_prob in enumerate(test_result_BrainLM_best['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -970,7 +970,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                     
                 test_losses_final = np.array(test_result_BrainLM_final['test_losses'])
                 test_aucs_final = np.array(test_result_BrainLM_final['test_aucs'])
-                y_test = test_result_BrainLM_final['y_test'].cpu().numpy()
+                y_test = test_result_BrainLM_final['y_test']
                 test_f1_final = np.zeros((100,))  
                 for i,test_prob in enumerate(test_result_BrainLM_final['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -984,7 +984,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                 if atlas == 'A424':
                     test_losses_given = np.array(test_result_BrainLM_given['test_losses'])
                     test_aucs_given = np.array(test_result_BrainLM_given['test_aucs'])
-                    y_test = test_result_BrainLM_given['y_test'].cpu().numpy()
+                    y_test = test_result_BrainLM_given['y_test']
                     test_f1_given = np.zeros((100,)) 
                     for i,test_prob in enumerate(test_result_BrainLM_given['test_probs']):
                         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1019,7 +1019,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                 '''-----------------------------------------BrainMass--------------------------------------------------'''
                 test_losses_best = np.array(test_result_BrainMass_best['test_losses'])
                 test_aucs_best = np.array(test_result_BrainMass_best['test_aucs'])
-                y_test = test_result_BrainMass_best['y_test'].cpu().numpy()
+                y_test = test_result_BrainMass_best['y_test']
                 test_f1_best = np.zeros((100,))  
                 for i,test_prob in enumerate(test_result_BrainMass_best['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1032,7 +1032,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                     
                 test_losses_final = np.array(test_result_BrainMass_final['test_losses'])
                 test_aucs_final = np.array(test_result_BrainMass_final['test_aucs'])
-                y_test = test_result_BrainMass_final['y_test'].cpu().numpy()
+                y_test = test_result_BrainMass_final['y_test']
                 test_f1_final = np.zeros((100,))  
                 for i,test_prob in enumerate(test_result_BrainMass_final['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1046,7 +1046,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                 if atlas == 'SCH':
                     test_losses_given = np.array(test_result_BrainMass_given['test_losses'])
                     test_aucs_given = np.array(test_result_BrainMass_given['test_aucs'])
-                    y_test = test_result_BrainMass_given['y_test'].cpu().numpy()
+                    y_test = test_result_BrainMass_given['y_test']
                     test_f1_given = np.zeros((100,))  
                     for i,test_prob in enumerate(test_result_BrainMass_given['test_probs']):
                         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1078,12 +1078,12 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                 BrainMass_test_f1 = BrainMass_test_f1*100
                 del test_losses_best, test_losses_final, test_losses_given, test_aucs_best, test_aucs_final, test_aucs_given, test_f1_best, test_f1_final, test_f1_given
                 
-                '''-----------------------------------------BrainNetworkCL--------------------------------------------------'''
-                test_losses_best = np.array(test_result_BrainNetworkCL_best['test_losses'])
-                test_aucs_best = np.array(test_result_BrainNetworkCL_best['test_aucs'])
-                y_test = test_result_BrainNetworkCL_best['y_test'].cpu().numpy()
+                '''-----------------------------------------ST_HACL--------------------------------------------------'''
+                test_losses_best = np.array(test_result_ST_HACL_best['test_losses'])
+                test_aucs_best = np.array(test_result_ST_HACL_best['test_aucs'])
+                y_test = test_result_ST_HACL_best['y_test']
                 test_f1_best = np.zeros((100,))  
-                for i,test_prob in enumerate(test_result_BrainNetworkCL_best['test_probs']):
+                for i,test_prob in enumerate(test_result_ST_HACL_best['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
                     youden_j = tpr - fpr
                     best_index = np.argmax(youden_j)
@@ -1092,11 +1092,11 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                     test_prob[test_prob>=best_threshold] = 1
                     test_f1_best[i] = f1_score(y_test, test_prob)
                     
-                test_losses_final = np.array(test_result_BrainNetworkCL_final['test_losses'])
-                test_aucs_final = np.array(test_result_BrainNetworkCL_final['test_aucs'])
-                y_test = test_result_BrainNetworkCL_final['y_test'].cpu().numpy()
+                test_losses_final = np.array(test_result_ST_HACL_final['test_losses'])
+                test_aucs_final = np.array(test_result_ST_HACL_final['test_aucs'])
+                y_test = test_result_ST_HACL_final['y_test']
                 test_f1_final = np.zeros((100,))  
-                for i,test_prob in enumerate(test_result_BrainNetworkCL_final['test_probs']):
+                for i,test_prob in enumerate(test_result_ST_HACL_final['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
                     youden_j = tpr - fpr
                     best_index = np.argmax(youden_j)
@@ -1106,22 +1106,22 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                     test_f1_final[i] = f1_score(y_test, test_prob)
                     
                 if np.mean(test_aucs_best) + np.mean(test_f1_best) > np.mean(test_aucs_final) + np.mean(test_f1_final):
-                    BrainNetworkCL_test_losses = test_losses_best
-                    BrainNetworkCL_test_aucs = test_aucs_best
-                    BrainNetworkCL_test_f1 = test_f1_best
+                    ST_HACL_test_losses = test_losses_best
+                    ST_HACL_test_aucs = test_aucs_best
+                    ST_HACL_test_f1 = test_f1_best
                 else:
-                    BrainNetworkCL_test_losses = test_losses_final
-                    BrainNetworkCL_test_aucs = test_aucs_final
-                    BrainNetworkCL_test_f1 = test_f1_final
+                    ST_HACL_test_losses = test_losses_final
+                    ST_HACL_test_aucs = test_aucs_final
+                    ST_HACL_test_f1 = test_f1_final
                 
-                BrainNetworkCL_test_aucs = BrainNetworkCL_test_aucs*100
-                BrainNetworkCL_test_f1 = BrainNetworkCL_test_f1*100
+                ST_HACL_test_aucs = ST_HACL_test_aucs*100
+                ST_HACL_test_f1 = ST_HACL_test_f1*100
                 del test_losses_best, test_losses_final, test_aucs_best, test_aucs_final, test_f1_best, test_f1_final
                 
                 '''-----------------------------------------FROG--------------------------------------------------'''
                 test_losses_best = np.array(test_result_FROG_best['test_losses'])
                 test_aucs_best = np.array(test_result_FROG_best['test_aucs'])
-                y_test = test_result_FROG_best['y_test'].cpu().numpy()
+                y_test = test_result_FROG_best['y_test']
                 test_f1_best = np.zeros((100,))  
                 for i,test_prob in enumerate(test_result_FROG_best['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1134,7 +1134,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                     
                 test_losses_final = np.array(test_result_FROG_final['test_losses'])
                 test_aucs_final = np.array(test_result_FROG_final['test_aucs'])
-                y_test = test_result_FROG_final['y_test'].cpu().numpy()
+                y_test = test_result_FROG_final['y_test']
                 test_f1_final = np.zeros((100,))  
                 for i,test_prob in enumerate(test_result_FROG_final['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1161,7 +1161,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                 '''-----------------------------------------GCDA--------------------------------------------------'''
                 test_losses_best = np.array(test_result_GCDA_best['test_losses'])
                 test_aucs_best = np.array(test_result_GCDA_best['test_aucs'])
-                y_test = test_result_GCDA_best['y_test'].cpu().numpy()
+                y_test = test_result_GCDA_best['y_test']
                 test_f1_best = np.zeros((100,))  
                 for i,test_prob in enumerate(test_result_GCDA_best['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1174,7 +1174,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                     
                 test_losses_final = np.array(test_result_GCDA_final['test_losses'])
                 test_aucs_final = np.array(test_result_GCDA_final['test_aucs'])
-                y_test = test_result_GCDA_final['y_test'].cpu().numpy()
+                y_test = test_result_GCDA_final['y_test']
                 test_f1_final = np.zeros((100,))  
                 for i,test_prob in enumerate(test_result_GCDA_final['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1201,7 +1201,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                 '''-----------------------------------------UCGL--------------------------------------------------'''
                 test_losses_best = np.array(test_result_UCGL_best['test_losses'])
                 test_aucs_best = np.array(test_result_UCGL_best['test_aucs'])
-                y_test = test_result_UCGL_best['y_test'].cpu().numpy()
+                y_test = test_result_UCGL_best['y_test']
                 test_f1_best = np.zeros((100,))  
                 for i,test_prob in enumerate(test_result_UCGL_best['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1214,7 +1214,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                     
                 test_losses_final = np.array(test_result_UCGL_final['test_losses'])
                 test_aucs_final = np.array(test_result_UCGL_final['test_aucs'])
-                y_test = test_result_UCGL_final['y_test'].cpu().numpy()
+                y_test = test_result_UCGL_final['y_test']
                 test_f1_final = np.zeros((100,))  
                 for i,test_prob in enumerate(test_result_UCGL_final['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1241,7 +1241,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                 '''-----------------------------------------VarCoNet--------------------------------------------------'''
                 test_losses_best = np.array(test_result_VarCoNet_best['test_losses'])
                 test_aucs_best = np.array(test_result_VarCoNet_best['test_aucs'])
-                y_test = test_result_VarCoNet_best['y_test'].cpu().numpy()
+                y_test = test_result_VarCoNet_best['y_test']
                 test_f1_best = np.zeros((100,))  
                 for i,test_prob in enumerate(test_result_VarCoNet_best['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1254,7 +1254,7 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                     
                 test_losses_final = np.array(test_result_VarCoNet_final['test_losses'])
                 test_aucs_final = np.array(test_result_VarCoNet_final['test_aucs'])
-                y_test = test_result_VarCoNet_final['y_test'].cpu().numpy() 
+                y_test = test_result_VarCoNet_final['y_test']
                 test_f1_final = np.zeros((100,))  
                 for i,test_prob in enumerate(test_result_VarCoNet_best['test_probs']):
                     fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1315,9 +1315,9 @@ if not os.path.exists(os.path.join(path_results, 'gathered_results.csv')):
                     (dataset, atlas, 'BrainLM', "F1 (%)",  float(f1), s),
                 ])
             for s in range(100):
-                bce = BrainNetworkCL_test_losses[s]
-                auc = BrainNetworkCL_test_aucs[s]
-                f1  = BrainNetworkCL_test_f1[s]
+                bce = ST_HACL_test_losses[s]
+                auc = ST_HACL_test_aucs[s]
+                f1  = ST_HACL_test_f1[s]
                 rows.extend([
                     (dataset, atlas, 'ST-HACL', "BCE", float(np.clip(bce, 0, 1)), s),
                     (dataset, atlas, 'ST-HACL', "AUC (%)", float(auc), s),

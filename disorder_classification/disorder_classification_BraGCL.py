@@ -5,9 +5,9 @@ from torch_geometric.loader import DataLoader
 import numpy as np
 import torch
 from BraGCL_framework.braGCL import EncoderGCN, Model
-from utils import BraGCLDataset, stratified_group_train_test_split
+from utility_functions.utils import BraGCLDataset, stratified_group_train_test_split
 import os
-from classifier import LREvaluator
+from utility_functions.classifier import LREvaluator
 import pickle
 from sklearn.model_selection import train_test_split, StratifiedKFold
 import argparse
@@ -191,7 +191,7 @@ if __name__ == '__main__':
         'num_mid_hidden': args.num_mid_hidden,
         'num_layers': args.num_layers,
         'tau': args.tau,
-        'epochs_cls': args.epochs,
+        'epochs_cls': args.epochs_cls,
         'batch_size': args.batch_size,
         'lr_cls': args.lr_cls,
         'num_classes': args.num_classes,

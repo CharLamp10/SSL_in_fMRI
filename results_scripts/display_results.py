@@ -3,8 +3,8 @@ import numpy as np
 import os  
 from sklearn.metrics import f1_score,roc_curve
 
-path_results = r'/home/student1/Desktop/Charalampos_Lamprou/VarCoNet_extTest_results'
-dataset = 'ADHD200'
+path_results = r'.../SSL_in_fMRI_results'
+dataset = 'ADNI'
 atlas = 'AICHA'
     
 with open(os.path.join(path_results,'results_' + dataset, atlas,'A_GCL_finalEpoch_results.pkl'), 'rb') as f:
@@ -30,9 +30,9 @@ if atlas == 'SCH':
     with open(os.path.join(path_results,'results_' + dataset, atlas,'BrainMass_givenWeights_results.pkl'), 'rb') as f:
         test_result_BrainMass_given = pickle.load(f)
 with open(os.path.join(path_results,'results_' + dataset, atlas,'ST_HACL_finalEpoch_results.pkl'), 'rb') as f:
-    test_result_BrainNetworkCL_best = pickle.load(f)
+    test_result_ST_HACL_best = pickle.load(f)
 with open(os.path.join(path_results,'results_' + dataset, atlas,'ST_HACL_bestEpoch_results.pkl'), 'rb') as f:
-    test_result_BrainNetworkCL_final = pickle.load(f)
+    test_result_ST_HACL_final = pickle.load(f)
 with open(os.path.join(path_results,'results_' + dataset, atlas,'FROG_finalEpoch_results.pkl'), 'rb') as f:
     test_result_FROG_best = pickle.load(f)
 with open(os.path.join(path_results,'results_' + dataset, atlas,'FROG_bestEpoch_results.pkl'), 'rb') as f:
@@ -456,14 +456,14 @@ if dataset != 'ABIDEII':
     BrainMass_test_f1 = BrainMass_test_f1*100
     del val_losses_best, val_losses_final, val_losses_given, val_aucs_best, val_aucs_final, val_aucs_given, val_f1_best, val_f1_final, val_f1_given, test_losses_best, test_losses_final, test_losses_given, test_aucs_best, test_aucs_final, test_aucs_given, test_f1_best, test_f1_final, test_f1_given
     
-    '''-----------------------------------------BrainNetworkCL--------------------------------------------------'''
+    '''-----------------------------------------ST_HACL--------------------------------------------------'''
     val_losses_best = np.zeros((100,))   
     val_aucs_best = np.zeros((100,))  
     val_f1_best = np.zeros((100,))  
     test_losses_best = np.zeros((100,))   
     test_aucs_best = np.zeros((100,))  
     test_f1_best = np.zeros((100,))  
-    for i,test in enumerate(test_result_BrainNetworkCL_best['results']):
+    for i,test in enumerate(test_result_ST_HACL_best['results']):
         val_aucs_best[i] = test['best_val_auc']
         val_losses_best[i] = test['best_val_loss']
         val_prob = test['val_probs']
@@ -493,7 +493,7 @@ if dataset != 'ABIDEII':
     test_losses_final = np.zeros((100,))   
     test_aucs_final = np.zeros((100,))  
     test_f1_final = np.zeros((100,))  
-    for i,test in enumerate(test_result_BrainNetworkCL_final['results']):
+    for i,test in enumerate(test_result_ST_HACL_final['results']):
         val_aucs_final[i] = test['best_val_auc']
         val_losses_final[i] = test['best_val_loss']
         val_prob = test['val_probs']
@@ -518,24 +518,24 @@ if dataset != 'ABIDEII':
         test_f1_final[i] = f1_score(y_test, test_prob)
     
     if np.mean(test_aucs_best) + np.mean(test_f1_best) > np.mean(test_aucs_final) + np.mean(test_f1_final):      
-        BrainNetworkCL_val_losses = val_losses_best
-        BrainNetworkCL_val_aucs = val_aucs_best
-        BrainNetworkCL_val_f1 = val_f1_best
-        BrainNetworkCL_test_losses = test_losses_best
-        BrainNetworkCL_test_aucs = test_aucs_best
-        BrainNetworkCL_test_f1 = test_f1_best
+        ST_HACL_val_losses = val_losses_best
+        ST_HACL_val_aucs = val_aucs_best
+        ST_HACL_val_f1 = val_f1_best
+        ST_HACL_test_losses = test_losses_best
+        ST_HACL_test_aucs = test_aucs_best
+        ST_HACL_test_f1 = test_f1_best
     else:
-        BrainNetworkCL_val_losses = val_losses_final
-        BrainNetworkCL_val_aucs = val_aucs_final
-        BrainNetworkCL_val_f1 = val_f1_final
-        BrainNetworkCL_test_losses = test_losses_final
-        BrainNetworkCL_test_aucs = test_aucs_final
-        BrainNetworkCL_test_f1 = test_f1_final
+        ST_HACL_val_losses = val_losses_final
+        ST_HACL_val_aucs = val_aucs_final
+        ST_HACL_val_f1 = val_f1_final
+        ST_HACL_test_losses = test_losses_final
+        ST_HACL_test_aucs = test_aucs_final
+        ST_HACL_test_f1 = test_f1_final
     
-    BrainNetworkCL_val_aucs = BrainNetworkCL_val_aucs*100
-    BrainNetworkCL_val_f1 = BrainNetworkCL_val_f1*100
-    BrainNetworkCL_test_aucs = BrainNetworkCL_test_aucs*100
-    BrainNetworkCL_test_f1 = BrainNetworkCL_test_f1*100
+    ST_HACL_val_aucs = ST_HACL_val_aucs*100
+    ST_HACL_val_f1 = ST_HACL_val_f1*100
+    ST_HACL_test_aucs = ST_HACL_test_aucs*100
+    ST_HACL_test_f1 = ST_HACL_test_f1*100
     del val_losses_best, val_losses_final, val_aucs_best, val_aucs_final, val_f1_best, val_f1_final, test_losses_best, test_losses_final, test_aucs_best, test_aucs_final, test_f1_best, test_f1_final
     
     '''-----------------------------------------FROG--------------------------------------------------'''
@@ -871,7 +871,7 @@ else:
     '''-----------------------------------------A-GCL--------------------------------------------------'''
     test_losses_best = np.array(test_result_A_GCL_best['test_losses'])
     test_aucs_best = np.array(test_result_A_GCL_best['test_aucs'])
-    y_test = test_result_A_GCL_best['y_test'].cpu().numpy()
+    y_test = test_result_A_GCL_best['y_test']
     test_f1_best = np.zeros((100,))  
     for i,test_prob in enumerate(test_result_A_GCL_best['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -884,7 +884,7 @@ else:
         
     test_losses_final = np.array(test_result_A_GCL_final['test_losses'])
     test_aucs_final = np.array(test_result_A_GCL_final['test_aucs'])
-    y_test = test_result_A_GCL_final['y_test'].cpu().numpy()
+    y_test = test_result_A_GCL_final['y_test']
     test_f1_final = np.zeros((100,))  
     for i,test_prob in enumerate(test_result_A_GCL_final['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -911,7 +911,7 @@ else:
     '''-----------------------------------------BraGCL--------------------------------------------------'''
     test_losses_best = np.array(test_result_BraGCL_best['test_losses'])
     test_aucs_best = np.array(test_result_BraGCL_best['test_aucs'])
-    y_test = test_result_BraGCL_best['y_test'].cpu().numpy()
+    y_test = test_result_BraGCL_best['y_test']
     test_f1_best = np.zeros((100,))  
     for i,test_prob in enumerate(test_result_BraGCL_best['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -924,7 +924,7 @@ else:
         
     test_losses_final = np.array(test_result_BraGCL_final['test_losses'])
     test_aucs_final = np.array(test_result_BraGCL_final['test_aucs'])
-    y_test = test_result_BraGCL_final['y_test'].cpu().numpy()
+    y_test = test_result_BraGCL_final['y_test']
     test_f1_final = np.zeros((100,))  
     for i,test_prob in enumerate(test_result_BraGCL_final['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -951,7 +951,7 @@ else:
     '''-----------------------------------------BrainLM--------------------------------------------------'''
     test_losses_best = np.array(test_result_BrainLM_best['test_losses'])
     test_aucs_best = np.array(test_result_BrainLM_best['test_aucs'])
-    y_test = test_result_BrainLM_best['y_test'].cpu().numpy()
+    y_test = test_result_BrainLM_best['y_test']
     test_f1_best = np.zeros((100,))  
     for i,test_prob in enumerate(test_result_BrainLM_best['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -964,7 +964,7 @@ else:
         
     test_losses_final = np.array(test_result_BrainLM_final['test_losses'])
     test_aucs_final = np.array(test_result_BrainLM_final['test_aucs'])
-    y_test = test_result_BrainLM_final['y_test'].cpu().numpy()
+    y_test = test_result_BrainLM_final['y_test']
     test_f1_final = np.zeros((100,))  
     for i,test_prob in enumerate(test_result_BrainLM_final['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -978,7 +978,7 @@ else:
     if atlas == 'A424':
         test_losses_given = np.array(test_result_BrainLM_given['test_losses'])
         test_aucs_given = np.array(test_result_BrainLM_given['test_aucs'])
-        y_test = test_result_BrainLM_given['y_test'].cpu().numpy()
+        y_test = test_result_BrainLM_given['y_test']
         test_f1_given = np.zeros((100,)) 
         for i,test_prob in enumerate(test_result_BrainLM_given['test_probs']):
             fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1013,7 +1013,7 @@ else:
     '''-----------------------------------------BrainMass--------------------------------------------------'''
     test_losses_best = np.array(test_result_BrainMass_best['test_losses'])
     test_aucs_best = np.array(test_result_BrainMass_best['test_aucs'])
-    y_test = test_result_BrainMass_best['y_test'].cpu().numpy()
+    y_test = test_result_BrainMass_best['y_test']
     test_f1_best = np.zeros((100,))  
     for i,test_prob in enumerate(test_result_BrainMass_best['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1026,7 +1026,7 @@ else:
         
     test_losses_final = np.array(test_result_BrainMass_final['test_losses'])
     test_aucs_final = np.array(test_result_BrainMass_final['test_aucs'])
-    y_test = test_result_BrainMass_final['y_test'].cpu().numpy()
+    y_test = test_result_BrainMass_final['y_test']
     test_f1_final = np.zeros((100,))  
     for i,test_prob in enumerate(test_result_BrainMass_final['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1040,7 +1040,7 @@ else:
     if atlas == 'SCH':
         test_losses_given = np.array(test_result_BrainMass_given['test_losses'])
         test_aucs_given = np.array(test_result_BrainMass_given['test_aucs'])
-        y_test = test_result_BrainMass_given['y_test'].cpu().numpy()
+        y_test = test_result_BrainMass_given['y_test']
         test_f1_given = np.zeros((100,))  
         for i,test_prob in enumerate(test_result_BrainMass_given['test_probs']):
             fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1072,12 +1072,12 @@ else:
     BrainMass_test_f1 = BrainMass_test_f1*100
     del test_losses_best, test_losses_final, test_losses_given, test_aucs_best, test_aucs_final, test_aucs_given, test_f1_best, test_f1_final, test_f1_given
     
-    '''-----------------------------------------BrainNetworkCL--------------------------------------------------'''
-    test_losses_best = np.array(test_result_BrainNetworkCL_best['test_losses'])
-    test_aucs_best = np.array(test_result_BrainNetworkCL_best['test_aucs'])
-    y_test = test_result_BrainNetworkCL_best['y_test'].cpu().numpy()
+    '''-----------------------------------------ST_HACL--------------------------------------------------'''
+    test_losses_best = np.array(test_result_ST_HACL_best['test_losses'])
+    test_aucs_best = np.array(test_result_ST_HACL_best['test_aucs'])
+    y_test = test_result_ST_HACL_best['y_test']
     test_f1_best = np.zeros((100,))  
-    for i,test_prob in enumerate(test_result_BrainNetworkCL_best['test_probs']):
+    for i,test_prob in enumerate(test_result_ST_HACL_best['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
         youden_j = tpr - fpr
         best_index = np.argmax(youden_j)
@@ -1086,11 +1086,11 @@ else:
         test_prob[test_prob>=best_threshold] = 1
         test_f1_best[i] = f1_score(y_test, test_prob)
         
-    test_losses_final = np.array(test_result_BrainNetworkCL_final['test_losses'])
-    test_aucs_final = np.array(test_result_BrainNetworkCL_final['test_aucs'])
-    y_test = test_result_BrainNetworkCL_final['y_test'].cpu().numpy()
+    test_losses_final = np.array(test_result_ST_HACL_final['test_losses'])
+    test_aucs_final = np.array(test_result_ST_HACL_final['test_aucs'])
+    y_test = test_result_ST_HACL_final['y_test']
     test_f1_final = np.zeros((100,))  
-    for i,test_prob in enumerate(test_result_BrainNetworkCL_final['test_probs']):
+    for i,test_prob in enumerate(test_result_ST_HACL_final['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
         youden_j = tpr - fpr
         best_index = np.argmax(youden_j)
@@ -1100,22 +1100,22 @@ else:
         test_f1_final[i] = f1_score(y_test, test_prob)
         
     if np.mean(test_aucs_best) + np.mean(test_f1_best) > np.mean(test_aucs_final) + np.mean(test_f1_final):
-        BrainNetworkCL_test_losses = test_losses_best
-        BrainNetworkCL_test_aucs = test_aucs_best
-        BrainNetworkCL_test_f1 = test_f1_best
+        ST_HACL_test_losses = test_losses_best
+        ST_HACL_test_aucs = test_aucs_best
+        ST_HACL_test_f1 = test_f1_best
     else:
-        BrainNetworkCL_test_losses = test_losses_final
-        BrainNetworkCL_test_aucs = test_aucs_final
-        BrainNetworkCL_test_f1 = test_f1_final
+        ST_HACL_test_losses = test_losses_final
+        ST_HACL_test_aucs = test_aucs_final
+        ST_HACL_test_f1 = test_f1_final
     
-    BrainNetworkCL_test_aucs = BrainNetworkCL_test_aucs*100
-    BrainNetworkCL_test_f1 = BrainNetworkCL_test_f1*100
+    ST_HACL_test_aucs = ST_HACL_test_aucs*100
+    ST_HACL_test_f1 = ST_HACL_test_f1*100
     del test_losses_best, test_losses_final, test_aucs_best, test_aucs_final, test_f1_best, test_f1_final
     
     '''-----------------------------------------FROG--------------------------------------------------'''
     test_losses_best = np.array(test_result_FROG_best['test_losses'])
     test_aucs_best = np.array(test_result_FROG_best['test_aucs'])
-    y_test = test_result_FROG_best['y_test'].cpu().numpy()
+    y_test = test_result_FROG_best['y_test']
     test_f1_best = np.zeros((100,))  
     for i,test_prob in enumerate(test_result_FROG_best['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1128,7 +1128,7 @@ else:
         
     test_losses_final = np.array(test_result_FROG_final['test_losses'])
     test_aucs_final = np.array(test_result_FROG_final['test_aucs'])
-    y_test = test_result_FROG_final['y_test'].cpu().numpy()
+    y_test = test_result_FROG_final['y_test']
     test_f1_final = np.zeros((100,))  
     for i,test_prob in enumerate(test_result_FROG_final['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1155,7 +1155,7 @@ else:
     '''-----------------------------------------GCDA--------------------------------------------------'''
     test_losses_best = np.array(test_result_GCDA_best['test_losses'])
     test_aucs_best = np.array(test_result_GCDA_best['test_aucs'])
-    y_test = test_result_GCDA_best['y_test'].cpu().numpy()
+    y_test = test_result_GCDA_best['y_test']
     test_f1_best = np.zeros((100,))  
     for i,test_prob in enumerate(test_result_GCDA_best['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1168,7 +1168,7 @@ else:
         
     test_losses_final = np.array(test_result_GCDA_final['test_losses'])
     test_aucs_final = np.array(test_result_GCDA_final['test_aucs'])
-    y_test = test_result_GCDA_final['y_test'].cpu().numpy()
+    y_test = test_result_GCDA_final['y_test']
     test_f1_final = np.zeros((100,))  
     for i,test_prob in enumerate(test_result_GCDA_final['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1195,7 +1195,7 @@ else:
     '''-----------------------------------------UCGL--------------------------------------------------'''
     test_losses_best = np.array(test_result_UCGL_best['test_losses'])
     test_aucs_best = np.array(test_result_UCGL_best['test_aucs'])
-    y_test = test_result_UCGL_best['y_test'].cpu().numpy()
+    y_test = test_result_UCGL_best['y_test']
     test_f1_best = np.zeros((100,))  
     for i,test_prob in enumerate(test_result_UCGL_best['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1208,7 +1208,7 @@ else:
         
     test_losses_final = np.array(test_result_UCGL_final['test_losses'])
     test_aucs_final = np.array(test_result_UCGL_final['test_aucs'])
-    y_test = test_result_UCGL_final['y_test'].cpu().numpy()
+    y_test = test_result_UCGL_final['y_test']
     test_f1_final = np.zeros((100,))  
     for i,test_prob in enumerate(test_result_UCGL_final['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1235,7 +1235,7 @@ else:
     '''-----------------------------------------VarCoNet--------------------------------------------------'''
     test_losses_best = np.array(test_result_VarCoNet_best['test_losses'])
     test_aucs_best = np.array(test_result_VarCoNet_best['test_aucs'])
-    y_test = test_result_VarCoNet_best['y_test'].cpu().numpy()
+    y_test = test_result_VarCoNet_best['y_test']
     test_f1_best = np.zeros((100,))  
     for i,test_prob in enumerate(test_result_VarCoNet_best['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1248,7 +1248,7 @@ else:
         
     test_losses_final = np.array(test_result_VarCoNet_final['test_losses'])
     test_aucs_final = np.array(test_result_VarCoNet_final['test_aucs'])
-    y_test = test_result_VarCoNet_final['y_test'].cpu().numpy() 
+    y_test = test_result_VarCoNet_final['y_test']
     test_f1_final = np.zeros((100,))  
     for i,test_prob in enumerate(test_result_VarCoNet_best['test_probs']):
         fpr, tpr, thresholds = roc_curve(y_test, test_prob)
@@ -1274,6 +1274,13 @@ else:
 
 if dataset != 'ABIDEII':
     print('-----------------------' + atlas + '-----------------------' )
+    print(f"UCGL: mean validation AUC=  {np.mean(UCGL_val_aucs):.2f}, std={np.std(UCGL_val_aucs):.2f}")
+    print(f"UCGL: mean validation Loss= {np.mean(UCGL_val_losses):.3f}, std={np.std(UCGL_val_losses):.3f}")
+    print(f"UCGL: mean validation f1=   {np.mean(UCGL_val_f1):.2f}, std={np.std(UCGL_val_f1):.2f}")
+    print(f"UCGL: mean test       AUC=  {np.mean(UCGL_test_aucs):.2f}, std={np.std(UCGL_test_aucs):.2f}")
+    print(f"UCGL: mean test       Loss= {np.mean(UCGL_test_losses):.3f}, std={np.std(UCGL_test_losses):.3f}")
+    print(f"UCGL: mean test       f1=   {np.mean(UCGL_test_f1):.2f}, std={np.std(UCGL_test_f1):.2f}")
+    print('')
     print(f"A-GCL: mean validation AUC=  {np.mean(A_GCL_val_aucs):.2f}, std={np.std(A_GCL_val_aucs):.2f}")
     print(f"A-GCL: mean validation Loss= {np.mean(A_GCL_val_losses):.3f}, std={np.std(A_GCL_val_losses):.3f}")
     print(f"A-GCL: mean validation f1=   {np.mean(A_GCL_val_f1):.2f}, std={np.std(A_GCL_val_f1):.2f}")
@@ -1281,19 +1288,12 @@ if dataset != 'ABIDEII':
     print(f"A-GCL: mean test       Loss= {np.mean(A_GCL_test_losses):.3f}, std={np.std(A_GCL_test_losses):.3f}")
     print(f"A-GCL: mean test       f1=   {np.mean(A_GCL_test_f1):.2f}, std={np.std(A_GCL_test_f1):.2f}")
     print('')
-    print(f"BraGCL: mean validation AUC=  {np.mean(BraGCL_val_aucs):.2f}, std={np.std(BraGCL_val_aucs):.2f}")
-    print(f"BraGCL: mean validation Loss= {np.mean(BraGCL_val_losses):.3f}, std={np.std(BraGCL_val_losses):.3f}")
-    print(f"BraGCL: mean validation f1=   {np.mean(BraGCL_val_f1):.2f}, std={np.std(BraGCL_val_f1):.2f}")
-    print(f"BraGCL: mean test       AUC=  {np.mean(BraGCL_test_aucs):.2f}, std={np.std(BraGCL_test_aucs):.2f}")
-    print(f"BraGCL: mean test       Loss= {np.mean(BraGCL_test_losses):.3f}, std={np.std(BraGCL_test_losses):.3f}")
-    print(f"BraGCL: mean test       f1=   {np.mean(BraGCL_test_f1):.2f}, std={np.std(BraGCL_test_f1):.2f}")
-    print('')
-    print(f"BrainLM: mean validation AUC=  {np.mean(BrainLM_val_aucs):.2f}, std={np.std(BrainLM_val_aucs):.2f}")
-    print(f"BrainLM: mean validation Loss= {np.mean(BrainLM_val_losses):.3f}, std={np.std(BrainLM_val_losses):.3f}")
-    print(f"BrainLM: mean validation f1=   {np.mean(BrainLM_val_f1):.2f}, std={np.std(BrainLM_val_f1):.2f}")
-    print(f"BrainLM: mean test       AUC=  {np.mean(BrainLM_test_aucs):.2f}, std={np.std(BrainLM_test_aucs):.2f}")
-    print(f"BrainLM: mean test       Loss= {np.mean(BrainLM_test_losses):.3f}, std={np.std(BrainLM_test_losses):.3f}")
-    print(f"BrainLM: mean test       f1=   {np.mean(BrainLM_test_f1):.2f}, std={np.std(BrainLM_test_f1):.2f}")
+    print(f"ST-HACL: mean validation AUC=  {np.mean(ST_HACL_val_aucs):.2f}, std={np.std(ST_HACL_val_aucs):.2f}")
+    print(f"ST-HACL: mean validation Loss= {np.mean(ST_HACL_val_losses):.3f}, std={np.std(ST_HACL_val_losses):.3f}")
+    print(f"ST-HACL: mean validation f1=   {np.mean(ST_HACL_val_f1):.2f}, std={np.std(ST_HACL_val_f1):.2f}")
+    print(f"ST-HACL: mean test       AUC=  {np.mean(ST_HACL_test_aucs):.2f}, std={np.std(ST_HACL_test_aucs):.2f}")
+    print(f"ST-HACL: mean test       Loss= {np.mean(ST_HACL_test_losses):.3f}, std={np.std(ST_HACL_test_losses):.3f}")
+    print(f"ST-HACL: mean test       f1=   {np.mean(ST_HACL_test_f1):.2f}, std={np.std(ST_HACL_test_f1):.2f}")
     print('')
     print(f"BrainMass: mean validation AUC=  {np.mean(BrainMass_val_aucs):.2f}, std={np.std(BrainMass_val_aucs):.2f}")
     print(f"BrainMass: mean validation Loss= {np.mean(BrainMass_val_losses):.3f}, std={np.std(BrainMass_val_losses):.3f}")
@@ -1302,12 +1302,19 @@ if dataset != 'ABIDEII':
     print(f"BrainMass: mean test       Loss= {np.mean(BrainMass_test_losses):.3f}, std={np.std(BrainMass_test_losses):.3f}")
     print(f"BrainMass: mean test       f1=   {np.mean(BrainMass_test_f1):.2f}, std={np.std(BrainMass_test_f1):.2f}")
     print('')
-    print(f"BrainNetworkCL: mean validation AUC=  {np.mean(BrainNetworkCL_val_aucs):.2f}, std={np.std(BrainNetworkCL_val_aucs):.2f}")
-    print(f"BrainNetworkCL: mean validation Loss= {np.mean(BrainNetworkCL_val_losses):.3f}, std={np.std(BrainNetworkCL_val_losses):.3f}")
-    print(f"BrainNetworkCL: mean validation f1=   {np.mean(BrainNetworkCL_val_f1):.2f}, std={np.std(BrainNetworkCL_val_f1):.2f}")
-    print(f"BrainNetworkCL: mean test       AUC=  {np.mean(BrainNetworkCL_test_aucs):.2f}, std={np.std(BrainNetworkCL_test_aucs):.2f}")
-    print(f"BrainNetworkCL: mean test       Loss= {np.mean(BrainNetworkCL_test_losses):.3f}, std={np.std(BrainNetworkCL_test_losses):.3f}")
-    print(f"BrainNetworkCL: mean test       f1=   {np.mean(BrainNetworkCL_test_f1):.2f}, std={np.std(BrainNetworkCL_test_f1):.2f}")
+    print(f"BrainLM: mean validation AUC=  {np.mean(BrainLM_val_aucs):.2f}, std={np.std(BrainLM_val_aucs):.2f}")
+    print(f"BrainLM: mean validation Loss= {np.mean(BrainLM_val_losses):.3f}, std={np.std(BrainLM_val_losses):.3f}")
+    print(f"BrainLM: mean validation f1=   {np.mean(BrainLM_val_f1):.2f}, std={np.std(BrainLM_val_f1):.2f}")
+    print(f"BrainLM: mean test       AUC=  {np.mean(BrainLM_test_aucs):.2f}, std={np.std(BrainLM_test_aucs):.2f}")
+    print(f"BrainLM: mean test       Loss= {np.mean(BrainLM_test_losses):.3f}, std={np.std(BrainLM_test_losses):.3f}")
+    print(f"BrainLM: mean test       f1=   {np.mean(BrainLM_test_f1):.2f}, std={np.std(BrainLM_test_f1):.2f}")
+    print('')
+    print(f"BraGCL: mean validation AUC=  {np.mean(BraGCL_val_aucs):.2f}, std={np.std(BraGCL_val_aucs):.2f}")
+    print(f"BraGCL: mean validation Loss= {np.mean(BraGCL_val_losses):.3f}, std={np.std(BraGCL_val_losses):.3f}")
+    print(f"BraGCL: mean validation f1=   {np.mean(BraGCL_val_f1):.2f}, std={np.std(BraGCL_val_f1):.2f}")
+    print(f"BraGCL: mean test       AUC=  {np.mean(BraGCL_test_aucs):.2f}, std={np.std(BraGCL_test_aucs):.2f}")
+    print(f"BraGCL: mean test       Loss= {np.mean(BraGCL_test_losses):.3f}, std={np.std(BraGCL_test_losses):.3f}")
+    print(f"BraGCL: mean test       f1=   {np.mean(BraGCL_test_f1):.2f}, std={np.std(BraGCL_test_f1):.2f}")
     print('')
     print(f"FROG: mean validation AUC=  {np.mean(FROG_val_aucs):.2f}, std={np.std(FROG_val_aucs):.2f}")
     print(f"FROG: mean validation Loss= {np.mean(FROG_val_losses):.3f}, std={np.std(FROG_val_losses):.3f}")
@@ -1323,13 +1330,6 @@ if dataset != 'ABIDEII':
     print(f"GCDA: mean test       Loss= {np.mean(GCDA_test_losses):.3f}, std={np.std(GCDA_test_losses):.3f}")
     print(f"GCDA: mean test       f1=   {np.mean(GCDA_test_f1):.2f}, std={np.std(GCDA_test_f1):.2f}")
     print('')
-    print(f"UCGL: mean validation AUC=  {np.mean(UCGL_val_aucs):.2f}, std={np.std(UCGL_val_aucs):.2f}")
-    print(f"UCGL: mean validation Loss= {np.mean(UCGL_val_losses):.3f}, std={np.std(UCGL_val_losses):.3f}")
-    print(f"UCGL: mean validation f1=   {np.mean(UCGL_val_f1):.2f}, std={np.std(UCGL_val_f1):.2f}")
-    print(f"UCGL: mean test       AUC=  {np.mean(UCGL_test_aucs):.2f}, std={np.std(UCGL_test_aucs):.2f}")
-    print(f"UCGL: mean test       Loss= {np.mean(UCGL_test_losses):.3f}, std={np.std(UCGL_test_losses):.3f}")
-    print(f"UCGL: mean test       f1=   {np.mean(UCGL_test_f1):.2f}, std={np.std(UCGL_test_f1):.2f}")
-    print('')
     print(f"VarCoNet: mean validation AUC=  {np.mean(VarCoNet_val_aucs):.2f}, std={np.std(VarCoNet_val_aucs):.2f}")
     print(f"VarCoNet: mean validation Loss= {np.mean(VarCoNet_val_losses):.3f}, std={np.std(VarCoNet_val_losses):.3f}")
     print(f"VarCoNet: mean validation f1=   {np.mean(VarCoNet_val_f1):.2f}, std={np.std(VarCoNet_val_f1):.2f}")
@@ -1339,25 +1339,29 @@ if dataset != 'ABIDEII':
     print('')
 else:
     print('-----------------------' + atlas + '-----------------------' )
+    print(f"UCGL: mean test       AUC=  {np.mean(UCGL_test_aucs):.2f}, std={np.std(UCGL_test_aucs):.2f}")
+    print(f"UCGL: mean test       Loss= {np.mean(UCGL_test_losses):.3f}, std={np.std(UCGL_test_losses):.3f}")
+    print(f"UCGL: mean test       f1=   {np.mean(UCGL_test_f1):.2f}, std={np.std(UCGL_test_f1):.2f}")
+    print('')
     print(f"A-GCL: mean test       AUC=  {np.mean(A_GCL_test_aucs):.2f}, std={np.std(A_GCL_test_aucs):.2f}")
     print(f"A-GCL: mean test       Loss= {np.mean(A_GCL_test_losses):.3f}, std={np.std(A_GCL_test_losses):.3f}")
     print(f"A-GCL: mean test       f1=   {np.mean(A_GCL_test_f1):.2f}, std={np.std(A_GCL_test_f1):.2f}")
     print('')
-    print(f"BraGCL: mean test       AUC=  {np.mean(BraGCL_test_aucs):.2f}, std={np.std(BraGCL_test_aucs):.2f}")
-    print(f"BraGCL: mean test       Loss= {np.mean(BraGCL_test_losses):.3f}, std={np.std(BraGCL_test_losses):.3f}")
-    print(f"BraGCL: mean test       f1=   {np.mean(BraGCL_test_f1):.2f}, std={np.std(BraGCL_test_f1):.2f}")
-    print('')
-    print(f"BrainLM: mean test       AUC=  {np.mean(BrainLM_test_aucs):.2f}, std={np.std(BrainLM_test_aucs):.2f}")
-    print(f"BrainLM: mean test       Loss= {np.mean(BrainLM_test_losses):.3f}, std={np.std(BrainLM_test_losses):.3f}")
-    print(f"BrainLM: mean test       f1=   {np.mean(BrainLM_test_f1):.2f}, std={np.std(BrainLM_test_f1):.2f}")
+    print(f"ST-HACL: mean test       AUC=  {np.mean(ST_HACL_test_aucs):.2f}, std={np.std(ST_HACL_test_aucs):.2f}")
+    print(f"ST-HACL: mean test       Loss= {np.mean(ST_HACL_test_losses):.3f}, std={np.std(ST_HACL_test_losses):.3f}")
+    print(f"ST-HACL: mean test       f1=   {np.mean(ST_HACL_test_f1):.2f}, std={np.std(ST_HACL_test_f1):.2f}")
     print('')
     print(f"BrainMass: mean test       AUC=  {np.mean(BrainMass_test_aucs):.2f}, std={np.std(BrainMass_test_aucs):.2f}")
     print(f"BrainMass: mean test       Loss= {np.mean(BrainMass_test_losses):.3f}, std={np.std(BrainMass_test_losses):.3f}")
     print(f"BrainMass: mean test       f1=   {np.mean(BrainMass_test_f1):.2f}, std={np.std(BrainMass_test_f1):.2f}")
     print('')
-    print(f"BrainNetworkCL: mean test       AUC=  {np.mean(BrainNetworkCL_test_aucs):.2f}, std={np.std(BrainNetworkCL_test_aucs):.2f}")
-    print(f"BrainNetworkCL: mean test       Loss= {np.mean(BrainNetworkCL_test_losses):.3f}, std={np.std(BrainNetworkCL_test_losses):.3f}")
-    print(f"BrainNetworkCL: mean test       f1=   {np.mean(BrainNetworkCL_test_f1):.2f}, std={np.std(BrainNetworkCL_test_f1):.2f}")
+    print(f"BrainLM: mean test       AUC=  {np.mean(BrainLM_test_aucs):.2f}, std={np.std(BrainLM_test_aucs):.2f}")
+    print(f"BrainLM: mean test       Loss= {np.mean(BrainLM_test_losses):.3f}, std={np.std(BrainLM_test_losses):.3f}")
+    print(f"BrainLM: mean test       f1=   {np.mean(BrainLM_test_f1):.2f}, std={np.std(BrainLM_test_f1):.2f}")
+    print('')
+    print(f"BraGCL: mean test       AUC=  {np.mean(BraGCL_test_aucs):.2f}, std={np.std(BraGCL_test_aucs):.2f}")
+    print(f"BraGCL: mean test       Loss= {np.mean(BraGCL_test_losses):.3f}, std={np.std(BraGCL_test_losses):.3f}")
+    print(f"BraGCL: mean test       f1=   {np.mean(BraGCL_test_f1):.2f}, std={np.std(BraGCL_test_f1):.2f}")
     print('')
     print(f"FROG: mean test       AUC=  {np.mean(FROG_test_aucs):.2f}, std={np.std(FROG_test_aucs):.2f}")
     print(f"FROG: mean test       Loss= {np.mean(FROG_test_losses):.3f}, std={np.std(FROG_test_losses):.3f}")
@@ -1366,10 +1370,6 @@ else:
     print(f"GCDA: mean test       AUC=  {np.mean(GCDA_test_aucs):.2f}, std={np.std(GCDA_test_aucs):.2f}")
     print(f"GCDA: mean test       Loss= {np.mean(GCDA_test_losses):.3f}, std={np.std(GCDA_test_losses):.3f}")
     print(f"GCDA: mean test       f1=   {np.mean(GCDA_test_f1):.2f}, std={np.std(GCDA_test_f1):.2f}")
-    print('')
-    print(f"UCGL: mean test       AUC=  {np.mean(UCGL_test_aucs):.2f}, std={np.std(UCGL_test_aucs):.2f}")
-    print(f"UCGL: mean test       Loss= {np.mean(UCGL_test_losses):.3f}, std={np.std(UCGL_test_losses):.3f}")
-    print(f"UCGL: mean test       f1=   {np.mean(UCGL_test_f1):.2f}, std={np.std(UCGL_test_f1):.2f}")
     print('')
     print(f"VarCoNet: mean test       AUC=  {np.mean(VarCoNet_test_aucs):.2f}, std={np.std(VarCoNet_test_aucs):.2f}")
     print(f"VarCoNet: mean test       Loss= {np.mean(VarCoNet_test_losses):.3f}, std={np.std(VarCoNet_test_losses):.3f}")

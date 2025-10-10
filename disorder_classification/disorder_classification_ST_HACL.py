@@ -5,9 +5,9 @@ from BrainNetworkCL2.adni_brain_topology.model_v_gin_3 import Model_v3
 from dgl.dataloading import GraphDataLoader
 import numpy as np
 import torch
-from utils import BrainNetworkCLDataset, stratified_group_train_test_split
+from utility_functions.utils import BrainNetworkCLDataset, stratified_group_train_test_split
 import os
-from classifier import LREvaluator
+from utility_functions.classifier import LREvaluator
 import pickle
 from sklearn.model_selection import train_test_split, StratifiedKFold
 import argparse
@@ -196,7 +196,7 @@ if __name__ == '__main__':
             'graph_pooling_type': args.graph_pooling_type,
             'neighbor_pooling_type': args.neighbor_pooling_type
             },
-        'epochs_cls': args.epochs,
+        'epochs_cls': args.epochs_cls,
         'batch_size': args.batch_size,
         'lr_cls': args.lr_cls,
         'num_classes': args.num_classes,
