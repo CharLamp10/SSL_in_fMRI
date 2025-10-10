@@ -21,7 +21,7 @@ pandas == 2.2.3
 - Preprocessed ABIDE I data can be downloaded following the instructions in https://preprocessed-connectomes-project.org/abide/download.html . Specifically, one can download for free the cyberduck software (https://cyberduck.io/). Following, one can open cyberduck -> Open Connection -> FTP (choose Amazon S3) -> Access Key ID (anonymous) -> Path -> /fcp-indi/data/Projects/ABIDE/Outputs/fmriprep. One should see two folders, one named "fmriprep" and one named "freesurfer". One can proceed with downloading the "fmriprep" folder. Phenotypic information can also be downloaded from the cyberduck application (full path: /fcp-indi/data/Projects/ABIDE/Phenotypic_V1_0B_preprocessed1.csv)
 - Preprocessed ABIDE II data can be downloaded following the exact same procedure as above but change the path to /fcp-indi/data/Projects/ABIDE2/Outputs/fmriprep . Phenotypic information can be downloaded from https://fcon_1000.projects.nitrc.org/indi/abide/abide_II.html ("ABIDE II Composite Phenotypic File" under phenotypic data, under ABIDE II downloads). Phenotypic information can also be downloaded from the cyberduck application.
 - Preprocessed ADHD-200 data can be downloaded following the exact same procedure as above but change the path to /fcp-indi/data/Projects/ADHD200/Outputs/fmriprep . Phenotypic information can be downloaded from https://fcon_1000.projects.nitrc.org/indi/adhd200/. Phenotypic information can also be downloaded from the cyberduck application (full path: /fcp-indi/data/Projects/ABIDE/Phenotypic_V1_0B_preprocessed1.csv).
-- Preprocessed ADNI data do not exist. However, we provide our preprocessed and parcellated ADNI data (see below).
+- Preprocessed ADNI data do not exist. However, we can provide our preprocessed and parcellated ADNI data uppon request.
 
 # Download atlases
 The six atlases (SCH, AAL, AAL3, BN, AICHA and A424) can be downloaded from (https://github.com/ThomasYeoLab/CBIG/tree/v0.14.3-Update_Yeo2011_Schaefer2018_labelname/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI, https://www.gin.cnrs.fr/en/tools/aal/, https://www.oxcns.org/aal3.html, https://atlas.brainnetome.org/download.html, https://www.gin.cnrs.fr/en/tools/aicha/ and https://github.com/emergelab/hierarchical-brain-atlas).
@@ -40,10 +40,10 @@ The six atlases (SCH, AAL, AAL3, BN, AICHA and A424) can be downloaded from (htt
 - ADHD-200. Run the script data_preparations/prepare_ADHD200_data.py using as inputs the path of the output directory from the data_preparations/parcellate_ADHD200.py and an output directory
 - ADNI. Run the script data_preparations/prepare_ADNI_data.py using as inputs the path of the output directory from the data_preparations/parcellate_ADNI.py and an output directory
 
-# Prepare data for ST-HACL and BrainLM
-To prepare the data for the ST-HACL, one needs to run the script prepare_data_for_ST_HACL.py twice, once setting mode = "preprocess" and once setting mode = "dataloader" . To prepare data for BrainLM, one needs to run the script prepare_data_for_BrainLM.py 6 times (corresponding to the six atlases), changing the variable atlas.
+# Prepare data for ST-HACL, BrainLM and FROG
+To prepare the data for the ST-HACL, one needs to run the script prepare_data_for_ST_HACL.py twice, once setting mode = "preprocess" and once setting mode = "dataloader" . To prepare data for BrainLM, one needs to run the script prepare_data_for_BrainLM.py 6 times (corresponding to the six atlases), changing the variable atlas. To prepare data for FROG, one needs to run the scripts: DataPreprocessing2_Similarity.py, DataPreprocessing3_Norm.py, DataPreprocessing4_Padding.py and DataPreprocessing5_Augment.py located at .../source_code/FROG2/DataPreprocessing. More details about where to download the folder source_code see below.
 
-For exact replication of our results, one can download our already prepared data from:  
+For exact replication of our results, one can request our already preprocessed and parcellated data by contacting me at xaralabos10@hotmail.gr or charalampos.lamprou@ku.ac.ae.  
 
 **For all following scripts, it is important to use the same --path_save!!!**
 
