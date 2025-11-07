@@ -39,13 +39,7 @@ class LREvaluator(BaseEvaluator):
         input_dim = X_train.shape[1]
         classifier = MLP(input_dim, num_classes).to(device)
         optimizer = Adam(classifier.parameters(), lr=self.learning_rate)
-        if num_classes == 2:
-            criterion = nn.BCELoss()
-        else:
-            class_counts = torch.tensor([(y_train == i).sum() for i in range(num_classes)], dtype=torch.float)
-            weights = 1.0 / class_counts
-            weights = weights / weights.sum()
-            criterion = nn.CrossEntropyLoss(weight=weights.to(device))
+        criterion = nn.BCELoss()
         
         for epoch in range(1,self.num_epochs):            
             classifier.train()
@@ -63,17 +57,11 @@ class LREvaluator(BaseEvaluator):
                     class_loss_train = class_loss.item()
                     class_loss_val = criterion(output_val, F.one_hot(y_val, num_classes=num_classes).float()).item()
                     class_loss_test = criterion(output_test, F.one_hot(y_test, num_classes=num_classes).float()).item()
-                if num_classes == 2:
-                    train_auc = roc_auc_score(y_train.cpu().numpy(), output_train[:,-1].cpu().numpy())
-                    val_auc = roc_auc_score(y_val.cpu().numpy(), output_val[:,-1].cpu().numpy())
-                    test_auc = roc_auc_score(y_test.cpu().numpy(), output_test[:,-1].cpu().numpy())
-                else:
-                    train_auc = roc_auc_score(y_train.cpu().numpy(), output_train.cpu().numpy(),
-                                              multi_class='ovr', average='macro')
-                    val_auc = roc_auc_score(y_val.cpu().numpy(), output_val.cpu().numpy(),
-                                              multi_class='ovr', average='macro')
-                    test_auc = roc_auc_score(y_test.cpu().numpy(), output_test.cpu().numpy(),
-                                              multi_class='ovr', average='macro')
+
+                train_auc = roc_auc_score(y_train.cpu().numpy(), output_train[:,-1].cpu().numpy())
+                val_auc = roc_auc_score(y_val.cpu().numpy(), output_val[:,-1].cpu().numpy())
+                test_auc = roc_auc_score(y_test.cpu().numpy(), output_test[:,-1].cpu().numpy())
+
                 val_aucs.append(val_auc)
                 test_aucs.append(test_auc)
                 val_losses.append(class_loss_val)
@@ -88,6 +76,9 @@ class LREvaluator(BaseEvaluator):
                     best_train_loss = class_loss_train
                     best_val_loss = class_loss_val
                     best_test_loss = class_loss_test
+                    best_train_probs = output_train[:,-1].cpu().numpy()
+                    best_val_probs = output_val[:,-1].cpu().numpy()
+                    best_test_probs = output_test[:,-1].cpu().numpy()
                     linear_state_dict = copy.deepcopy(classifier.state_dict())
                     
         print('')
@@ -95,34 +86,18 @@ class LREvaluator(BaseEvaluator):
         print(f'val_auc  : {best_val_auc:.2f} | val_loss  : {best_val_loss:.3f}')
         print(f'test_auc : {best_test_auc:.2f} | test_loss : {best_test_loss:.2f}')
         
-        if num_classes == 2:
-            return {
-                'best_train_auc': best_train_auc,
-                'best_val_auc': best_val_auc,
-                'best_test_auc': best_test_auc,
-                'best_train_loss': best_train_loss,
-                'best_val_loss': best_val_loss,
-                'best_test_loss': best_test_loss,
-                'train_probs': output_train[:,-1].cpu().numpy(),
-                'val_probs': output_val[:,-1].cpu().numpy(),
-                'test_probs': output_test[:,-1].cpu().numpy(),
-                'y_train': y_train.cpu().numpy(),
-                'y_val': y_val.cpu().numpy(),
-                'y_test': y_test.cpu().numpy(),
-            }, linear_state_dict
-        else:
-            return {
-                'best_train_auc': best_train_auc,
-                'best_val_auc': best_val_auc,
-                'best_test_auc': best_test_auc,
-                'best_train_loss': best_train_loss,
-                'best_val_loss': best_val_loss,
-                'best_test_loss': best_test_loss,
-                'train_probs': output_train.cpu().numpy(),
-                'val_probs': output_val.cpu().numpy(),
-                'test_probs': output_test.cpu().numpy(),
-                'y_train': y_train.cpu().numpy(),
-                'y_val': y_val.cpu().numpy(),
-                'y_test': y_test.cpu().numpy(),
-            }, linear_state_dict
+        return {
+            'best_train_auc': best_train_auc,
+            'best_val_auc': best_val_auc,
+            'best_test_auc': best_test_auc,
+            'best_train_loss': best_train_loss,
+            'best_val_loss': best_val_loss,
+            'best_test_loss': best_test_loss,
+            'train_probs': best_train_probs,
+            'val_probs': best_val_probs,
+            'test_probs': best_test_probs,
+            'y_train': y_train.cpu().numpy(),
+            'y_val': y_val.cpu().numpy(),
+            'y_test': y_test.cpu().numpy(),
+        }, linear_state_dict
     
