@@ -3,8 +3,8 @@ import numpy as np
 import os  
 from sklearn.metrics import f1_score,roc_curve
 
-path_results = r'.../SSL_in_fMRI_results'
-dataset = 'ADNI'
+path_results = r'/home/student1/Desktop/Charalampos_Lamprou/SSL_in_fMRI_results2'#r'.../SSL_in_fMRI_results'
+dataset = 'ADHD200'
 atlas = 'AICHA'
     
 with open(os.path.join(path_results,'results_' + dataset, atlas,'A_GCL_finalEpoch_results.pkl'), 'rb') as f:

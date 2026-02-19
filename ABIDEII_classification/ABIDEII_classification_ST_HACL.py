@@ -13,11 +13,26 @@ from sklearn.metrics import roc_auc_score
 import pickle
 import argparse
 
-class MLP(nn.Module):
+class LinearCLS(nn.Module):
     def __init__(self, num_features, num_classes):
         super(MLP, self).__init__()
         self.fc = nn.Sequential(
             nn.Linear(num_features, num_classes),
+            nn.Softmax(dim=1))
+
+    def forward(self, x):
+        z = self.fc(x)
+        return z
+
+class MLP(nn.Module):
+    def __init__(self, num_features, num_classes):
+        super(MLP, self).__init__()
+        self.fc = nn.Sequential(
+            nn.Linear(num_features, 256),
+            nn.ReLU(),
+            nn.Linear(256, 32),
+            nn.ReLU(),
+            nn.Linear(32,2),
             nn.Softmax(dim=1))
 
     def forward(self, x):
@@ -88,9 +103,12 @@ def main(config):
     test_aucs = []
     test_probs = []
     for i in range(10):
-        for j in range(10):            
-            classifier = MLP(config['model_config']['n_hidden']*roi_num ,config['num_classes']).to(device)
-            state_dict_cls = torch.load(os.path.join(config['path_save'],'models_ABIDEI',config['atlas'],'ST_HACL_' + config['model'],'min_val_loss_classifier_rs' + str(i) + '_fold' + str(j) + '.pth'))
+        for j in range(10):  
+            if config['layers'] == "single":
+                classifier = LinearCLS(config['model_config']['n_hidden']*roi_num ,config['num_classes']).to(device)
+            elif config['layers'] == "multi":
+                classifier = MLP(config['model_config']['n_hidden']*roi_num ,config['num_classes']).to(device)
+            state_dict_cls = torch.load(os.path.join(config['path_save'],'models_ABIDEI',config['atlas'], config['layers'],'ST_HACL_' + config['model'],'min_val_loss_classifier_rs' + str(i) + '_fold' + str(j) + '.pth'))
             classifier.load_state_dict(state_dict_cls)
             test_loss,test_auc,test_prob,y_test = test(data, y, classifier, device)
             test_losses.append(test_loss)
@@ -105,9 +123,9 @@ def main(config):
     results['y_test'] = y.cpu().numpy()
     
     if config['save_results']:
-        if not os.path.exists(os.path.join(config['path_save'],'results_ABIDEII', config['atlas'])):
-            os.makedirs(os.path.join(config['path_save'],'results_ABIDEII', config['atlas']),exist_ok=True)
-        with open(os.path.join(config['path_save'],'results_ABIDEII', config['atlas'],'ST_HACL_' + config['model'] + '_results.pkl'), 'wb') as f:
+        if not os.path.exists(os.path.join(config['path_save'],'results_ABIDEII', config['atlas'], config['layers'])):
+            os.makedirs(os.path.join(config['path_save'],'results_ABIDEII', config['atlas'], config['layers']),exist_ok=True)
+        with open(os.path.join(config['path_save'],'results_ABIDEII', config['atlas'], config['layers'],'ST_HACL_' + config['model'] + '_results.pkl'), 'wb') as f:
             pickle.dump(results,f)
     return results
         
@@ -158,21 +176,24 @@ if __name__ == '__main__':
         }
     atlases = ['SCH', 'AAL', 'AAL3', 'BN', 'AICHA', 'A424']
     models = ['bestEpoch', 'finalEpoch']
+    layers = ['multi'] #single, multi
     for atlas in atlases:
         for model in models:
-            config['model'] = model
-            config['atlas'] = atlas
-            if config['atlas'] == 'SCH':
-                config['model_config']['in_feats'] = 100
-            elif config['atlas'] == 'AAL':
-                config['model_config']['in_feats'] = 116
-            elif config['atlas'] == 'AAL3':
-                config['model_config']['in_feats'] = 166
-            elif config['atlas'] == 'BN':
-                config['model_config']['in_feats'] = 246
-            elif config['atlas'] == 'AICHA':
-                config['model_config']['in_feats'] = 384
-            elif config['atlas'] == 'A424':
-                config['model_config']['in_feats'] = 424
-            config['model_config']['node_each_graph'] = config['model_config']['in_feats']
-            results = main(config)
+            for layer in layers:
+                config['model'] = model
+                config['atlas'] = atlas
+                config['layers'] = layer
+                if config['atlas'] == 'SCH':
+                    config['model_config']['in_feats'] = 100
+                elif config['atlas'] == 'AAL':
+                    config['model_config']['in_feats'] = 116
+                elif config['atlas'] == 'AAL3':
+                    config['model_config']['in_feats'] = 166
+                elif config['atlas'] == 'BN':
+                    config['model_config']['in_feats'] = 246
+                elif config['atlas'] == 'AICHA':
+                    config['model_config']['in_feats'] = 384
+                elif config['atlas'] == 'A424':
+                    config['model_config']['in_feats'] = 424
+                config['model_config']['node_each_graph'] = config['model_config']['in_feats']
+                results = main(config)

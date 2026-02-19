@@ -132,13 +132,17 @@ def main(config):
             names_val_all.append(names_val)
             names_test_all.append(names_test)
             
-            res,linear_state_dict = LREvaluator(num_epochs=config['epochs_cls'],learning_rate=config['lr_cls']).evaluate(model, train_data, y_train, val_data, y_val, test_data, y_test, config['num_classes'], device)
+            if config['test_mode']:
+                linear_state_dict = torch.load(os.path.join(config['path_save'],'models_' + dataset_name, config['atlas'], config['layers'],'UCGL_' + config['model'],'min_val_loss_classifier_rs' + str(i) + '_fold' + str(j) + '.pth'))
+                res,linear_state_dict = LREvaluator(num_epochs=config['epochs_cls'],learning_rate=config['lr_cls']).evaluate(model, train_data, y_train, val_data, y_val, test_data, y_test, config['num_classes'], device, config['layers'], linear_state_dict)
+            else:
+                res,linear_state_dict = LREvaluator(num_epochs=config['epochs_cls'],learning_rate=config['lr_cls']).evaluate(model, train_data, y_train, val_data, y_val, test_data, y_test, config['num_classes'], device, config['layers'], None)
             result.append(res)
-            if config['save_models']:
-                if not os.path.exists(os.path.join(config['path_save'],'models_' + dataset_name, config['atlas'],'UCGL_' + config['model'])):
-                    os.makedirs(os.path.join(config['path_save'],'models_' + dataset_name, config['atlas'],'UCGL_' + config['model']),exist_ok=True)
-                torch.save(linear_state_dict, os.path.join(config['path_save'],'models_' + dataset_name, config['atlas'],'UCGL_' + config['model'],'min_val_loss_classifier_rs' + str(i) + '_fold' + str(j) + '.pth'))
-    
+            if config['save_models'] and not config['test_mode']:
+                if not os.path.exists(os.path.join(config['path_save'],'models_' + dataset_name, config['atlas'], config['layers'],'UCGL_' + config['model'])):
+                    os.makedirs(os.path.join(config['path_save'],'models_' + dataset_name, config['atlas'], config['layers'],'UCGL_' + config['model']),exist_ok=True)
+                torch.save(linear_state_dict, os.path.join(config['path_save'],'models_' + dataset_name, config['atlas'], config['layers'],'UCGL_' + config['model'],'min_val_loss_classifier_rs' + str(i) + '_fold' + str(j) + '.pth'))
+            print('Seed: ' + str(i) + ' Fold: ' + str(j))
     
     results = {}
     results['results'] = result
@@ -147,9 +151,9 @@ def main(config):
     results['names_test'] = names_test_all
     
     if config['save_results']:          
-        if not os.path.exists(os.path.join(config['path_save'],'results_' + dataset_name, config['atlas'])):
-            os.makedirs(os.path.join(config['path_save'],'results_' + dataset_name, config['atlas']),exist_ok=True)
-        with open(os.path.join(config['path_save'],'results_' + dataset_name, config['atlas'],'UCGL_' + config['model'] + '_results.pkl'), 'wb') as f:
+        if not os.path.exists(os.path.join(config['path_save'],'results_' + dataset_name, config['atlas'], config['layers'])):
+            os.makedirs(os.path.join(config['path_save'],'results_' + dataset_name, config['atlas'], config['layers']),exist_ok=True)
+        with open(os.path.join(config['path_save'],'results_' + dataset_name, config['atlas'], config['layers'],'UCGL_' + config['model'] + '_results.pkl'), 'wb') as f:
             pickle.dump(results,f)
     return results
 
@@ -167,11 +171,12 @@ if __name__ == '__main__':
                         help='Path to save results')
     parser.add_argument('--dim', type=int, default=64)
     parser.add_argument('--pred_dim', type=int, default=32)
-    parser.add_argument('--epochs_cls', type=int, default=5000)
+    parser.add_argument('--epochs_cls', type=int, default=1000)
     parser.add_argument('--batch_size', type=int, default=64)
     parser.add_argument('--lr_cls', type=float, default=1e-3)
     parser.add_argument('--num_classes', type=int, default=2)
     parser.add_argument('--device', type=str, default='cuda:0')
+    parser.add_argument('--test_mode', type=bool, default=False)
     parser.add_argument('--save_models', action='store_true')
     parser.add_argument('--save_results', action='store_true')
     args = parser.parse_args()    
@@ -188,13 +193,17 @@ if __name__ == '__main__':
         'lr_cls': args.lr_cls,
         'num_classes': args.num_classes,
         'device': args.device,
+        'test_mode': args.test_mode,
         'save_models': args.save_models,
         'save_results': args.save_results
         }
     atlases = ['SCH', 'AAL', 'AAL3', 'BN', 'AICHA', 'A424']
     models = ['bestEpoch', 'finalEpoch']
+    layers = ['single','multi']
     for atlas in atlases:
         for model in models:
-            config['model'] = model
-            config['atlas'] = atlas
-            results = main(config)
+            for layer in layers:
+                config['model'] = model
+                config['atlas'] = atlas
+                config['layers'] = layer
+                results = main(config)
