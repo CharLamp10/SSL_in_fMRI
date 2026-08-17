@@ -5,36 +5,11 @@ import os
 import torch.nn.functional as F
 from torch import nn
 from utility_functions.utils import ABIDEDataset
+from utility_functions.classifier import LinearCLS, MLP
 from sklearn.metrics import roc_auc_score
 from utility_functions.model import VarCoNet
 import pickle
 import argparse
-
-class LinearCLS(nn.Module):
-    def __init__(self, num_features, num_classes):
-        super(MLP, self).__init__()
-        self.fc = nn.Sequential(
-            nn.Linear(num_features, num_classes),
-            nn.Softmax(dim=1))
-
-    def forward(self, x):
-        z = self.fc(x)
-        return z
-
-class MLP(nn.Module):
-    def __init__(self, num_features, num_classes):
-        super(MLP, self).__init__()
-        self.fc = nn.Sequential(
-            nn.Linear(num_features, 256),
-            nn.ReLU(),
-            nn.Linear(256, 32),
-            nn.ReLU(),
-            nn.Linear(32,2),
-            nn.Softmax(dim=1))
-
-    def forward(self, x):
-        z = self.fc(x)
-        return z
 
 
 def forward_pass(encoder_model, loader, device):
@@ -159,7 +134,7 @@ if __name__ == '__main__':
         }
     atlases = ['SCH', 'AAL', 'AAL3', 'BN', 'AICHA', 'A424']
     models = ['bestEpoch', 'finalEpoch']
-    layers = ['multi'] #single, multi
+    layers = ['single','multi']
     for atlas in atlases:
         for model in models:
             for layer in layers:

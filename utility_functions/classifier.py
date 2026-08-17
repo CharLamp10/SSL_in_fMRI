@@ -11,7 +11,7 @@ import copy
 
 class LinearCLS(nn.Module):
     def __init__(self, num_features, num_classes):
-        super(MLP, self).__init__()
+        super(LinearCLS, self).__init__()
         self.fc = nn.Sequential(
             Linear(num_features, num_classes),
             nn.Softmax(dim=1))

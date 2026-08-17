@@ -106,3 +106,45 @@ class VarCoNet(nn.Module):
         x = self.extract(x)
         x = upper_triangular_cosine_similarity(x)
         return x  
+    
+class MTAutoEncoder(nn.Module):
+    def __init__(self, num_inputs=990, 
+                 num_latent=200, tied=True,
+                 num_classes=2, use_dropout=False):
+        super(MTAutoEncoder, self).__init__()
+        self.tied = tied
+        self.num_latent = num_latent
+        
+        self.fc_encoder = nn.Linear(num_inputs, num_latent)
+    
+        if not tied:
+            self.fc_decoder = nn.Linear(num_latent, num_inputs)
+         
+        self.fc_encoder = nn.Linear(num_inputs, num_latent)
+        
+        if use_dropout:
+            self.classifier = nn.Sequential (
+                nn.Dropout(p=0.5),
+                nn.Linear(self.num_latent, 1),
+                
+            )
+        else:
+            self.classifier = nn.Sequential(
+                nn.Linear(self.num_latent, 1),
+            )
+            
+         
+    def forward(self, x, eval_classifier=False):
+        x = self.fc_encoder(x)
+        x = torch.tanh(x)
+        if eval_classifier:
+            x_logit = self.classifier(x)
+        else:
+            x_logit = None
+        
+        if self.tied:
+            x_rec = F.linear(x, self.fc_encoder.weight.t())
+        else:
+            x_rec = self.fc_decoder(x)
+            
+        return x_rec, x_logit, x

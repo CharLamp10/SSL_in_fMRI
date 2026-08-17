@@ -125,6 +125,7 @@ def plot_metric_heatmap(
     fig.tight_layout()
     return fig
 
+'''
 def plot_grouped_dotplot(
     df: pd.DataFrame,
     dataset: str,
@@ -186,6 +187,177 @@ def plot_grouped_dotplot(
         ax.legend(title='Atlas', bbox_to_anchor=(legend_x, legend_y), loc='upper left', fontsize=legend_font,title_fontsize=14)
     ax.yaxis.set_major_locator(mticker.MaxNLocator(nbins=6))
     fig.tight_layout()
+    return fig
+'''
+
+def plot_grouped_dotplot(
+    df: pd.DataFrame,
+    dataset: str,
+    metric: str,
+    jitter: float = 0.08,
+    capsize: float = 4.0,
+    figsize: Tuple[float, float] = (10, 6),
+    title_font: int = 18,
+    ticks_font: int = 14,
+    labels_font: int = 16,
+    include_legend: bool = False,
+    legend_font: int = 14,
+    legend_title_font: int = 15,
+    legend_x: float = 1.0,
+    legend_y: float = 1.0,
+    ylim: Tuple[float, float] = (0, 0),
+    marker_size: float = 6,
+    errorbar_width: float = 1.5,
+) -> plt.Figure:
+    """
+    Grouped dot plot:
+    x-axis = methods, separate dots per atlas for a given dataset + metric.
+    Shows mean ± standard deviation as vertical error bars.
+    """
+
+    sub = _filter_df(df, dataset, metric)
+    agg = _agg_mean_std(sub, by_cols=['atlas', 'method'])
+
+    methods = sorted(agg['method'].unique().tolist())
+    atlases = sorted(agg['atlas'].unique().tolist())
+    x_positions = np.arange(len(methods))
+
+    fig = plt.figure(figsize=figsize)
+    ax = fig.add_subplot(111)
+
+    for k, atlas in enumerate(atlases):
+        s = agg[agg['atlas'] == atlas]
+
+        means = [
+            s.loc[s['method'] == m, 'mean'].values[0]
+            if m in s['method'].values else np.nan
+            for m in methods
+        ]
+
+        stds = [
+            s.loc[s['method'] == m, 'std'].values[0]
+            if m in s['method'].values else np.nan
+            for m in methods
+        ]
+
+        x = (
+            x_positions
+            + (k - (len(atlases) - 1) / 2) * jitter
+        )
+
+        ax.errorbar(
+            x,
+            means,
+            yerr=stds,
+            fmt='o',
+            markersize=marker_size,
+            capsize=capsize,
+            elinewidth=errorbar_width,
+            capthick=errorbar_width,
+            label=atlas
+        )
+
+    # X axis
+    ax.set_xticks(x_positions)
+    ax.set_xticklabels(
+        methods,
+        rotation=45,
+        ha='right',
+        fontsize=ticks_font
+    )
+
+    # Y axis
+    ax.tick_params(
+        axis='y',
+        labelsize=ticks_font
+    )
+
+    ax.set_ylabel(
+        metric,
+        fontsize=labels_font
+    )
+
+    # Dataset names
+    dataset_names = {
+        "ABIDEI": "ABIDE I",
+        "ABIDEII": "ABIDE II",
+        "ADHD200": "ADHD-200",
+        "ADNI": "ADNI"
+    }
+
+    dataset_label = dataset_names.get(dataset, dataset)
+
+    # Simplified title
+    if 'BCE' not in metric:
+        metric_title = metric[:-4]
+    else:
+        metric_title = metric
+
+    ax.set_title(
+        f"{dataset_label} - {metric_title}",
+        fontsize=title_font
+    )
+
+    # Y limits
+    if ylim != (0, 0):
+        ax.set_ylim(
+            bottom=ylim[0],
+            top=ylim[1]
+        )
+
+    # Legend
+    if include_legend:
+        #ax.legend(
+        #    title='Atlas',
+        #    bbox_to_anchor=(legend_x, legend_y),
+        #    loc='upper left',
+        #    fontsize=legend_font,
+        #    title_fontsize=legend_title_font,
+        #    frameon=True
+        #)
+        legend = ax.legend(
+            title='Atlas',
+            bbox_to_anchor=(legend_x, legend_y),
+            loc='upper left',
+        
+            # Font
+            fontsize=legend_font,
+            title_fontsize=legend_title_font,
+        
+            # Spacing inside legend
+            borderpad=0.33,        # gap between content and legend frame
+            labelspacing=0.55,     # vertical gap between entries
+            handletextpad=0.6,    # gap between marker and text
+            handlelength=1.5,     # width allocated to marker/handle
+            borderaxespad=0.5,    # gap between legend and axes
+        
+            # Frame
+            frameon=True,
+            framealpha=1.0,
+            edgecolor='black'
+        )
+
+        # Bold legend title
+        legend.get_title().set_fontweight('bold')
+    
+    # Limit number of y ticks
+    ax.yaxis.set_major_locator(
+        mticker.MaxNLocator(nbins=6)
+    )
+
+    # Light horizontal grid
+    ax.grid(
+        axis='y',
+        linestyle='--',
+        linewidth=0.6,
+        alpha=0.4
+    )
+
+    # Keep grid behind markers/error bars
+    ax.set_axisbelow(True)
+
+    fig.tight_layout()
+
     return fig
 
 def plot_average_rank_summary(
