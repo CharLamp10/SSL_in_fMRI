@@ -23,6 +23,7 @@ from sklearn.preprocessing import MinMaxScaler
 from scipy import sparse
 import dgl
 import math
+import numpy.ma as ma
 
 
 class Loss(ABC):
@@ -854,3 +855,56 @@ class BrainNetworkCLDataset(Dataset):
     def __len__(self):
         return len(self.signals)
 
+def get_corr_data(data):            
+    with np.errstate(invalid="ignore"):
+        corr = np.nan_to_num(np.corrcoef(data))
+        mask = np.invert(np.tri(corr.shape[0], k=-1, dtype=bool))
+        m = ma.masked_where(mask == 1, mask)
+        return ma.masked_where(m, corr).compressed()
+    
+def get_regs(all_corr,regnum):
+    datas = np.array(all_corr)
+    avg=[]
+    for ie in range(datas.shape[1]):
+        avg.append(np.mean(datas[:,ie]))
+    avg=np.array(avg)
+    highs=avg.argsort()[-regnum:][::-1]
+    lows=avg.argsort()[:regnum][::-1]
+    regions=np.concatenate((highs,lows),axis=0)
+    return regions
+
+    
+class ASDDiagNetDataset(Dataset):
+
+    def __init__(self, signals, regs):
+        self.signals = signals
+        self.regs = regs
+        
+    def __getitem__(self,index):
+        signal = self.signals[index].T
+        data = get_corr_data(signal)
+        data = data[self.regs].copy()
+        return torch.FloatTensor(data)
+
+    def __len__(self):
+        return len(self.signals)
+
+
+class ASDDiagNetDataset2(Dataset):
+
+    def __init__(self, signals, labels, regs):
+        self.signals = signals
+        self.labels = labels
+        self.regs = regs
+        
+    def __getitem__(self,index):
+        signal = self.signals[index].T
+        min_index = np.min(np.where(np.all(signal == 0, axis=0)))
+        signal = signal[:, :min_index]
+        label = self.labels[index]
+        data = get_corr_data(signal)
+        data = data[self.regs].copy()
+        return torch.FloatTensor(data), torch.squeeze(torch.tensor(label, dtype=torch.long))
+
+    def __len__(self):
+        return len(self.signals)

@@ -88,11 +88,11 @@ def main(config):
                 min_loss = average_loss
                 best_epoch_model = copy.deepcopy(encoder_model.state_dict())
             
-        fibal_epoch_model = copy.deepcopy(encoder_model.state_dict())
+        final_epoch_model = copy.deepcopy(encoder_model.state_dict())
         if save_models:        
             if not os.path.exists(os.path.join(config['path_save'],'models',config['atlas'],'VarCoNet')):
                 os.makedirs(os.path.join(config['path_save'],'models',config['atlas'],'VarCoNet'), exist_ok=True)        
-            torch.save(fibal_epoch_model, os.path.join(config['path_save'],'models',config['atlas'],'VarCoNet','final_epoch_model.pth'))
+            torch.save(final_epoch_model, os.path.join(config['path_save'],'models',config['atlas'],'VarCoNet','final_epoch_model.pth'))
             torch.save(best_epoch_model, os.path.join(config['path_save'],'models',config['atlas'],'VarCoNet','best_epoch_model.pth'))
         
         results = {}
