@@ -5,7 +5,7 @@ from sklearn.metrics import f1_score,roc_curve
 
 path_results = r'/media/student1/ExtremePro/SSL_in_fMRI_results2' #r'.../SSL_in_fMRI_results'
 dataset = 'ADNI'
-atlas = 'AICHA'
+atlas = 'A424'
     
 with open(os.path.join(path_results,'results_' + dataset, atlas,'single','A_GCL_finalEpoch_results.pkl'), 'rb') as f:
     test_result_A_GCL_best_single = pickle.load(f)
@@ -420,7 +420,7 @@ if dataset != 'ABIDEII':
     ASD_DiagNet_val_aucs = ASD_DiagNet_val_aucs*100
     ASD_DiagNet_val_f1 = ASD_DiagNet_val_f1*100
     ASD_DiagNet_test_aucs = ASD_DiagNet_test_aucs*100
-    ASD_DiagNettest_f1 = ASD_DiagNet_test_f1*100
+    ASD_DiagNet_test_f1 = ASD_DiagNet_test_f1*100
     del val_losses_best_single, val_losses_final_single, val_aucs_best_single, val_aucs_final_single, val_f1_best_single, val_f1_final_single, test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
     del val_losses_best_multi, val_losses_final_multi, val_aucs_best_multi, val_aucs_final_multi, val_f1_best_multi, val_f1_final_multi, test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
     

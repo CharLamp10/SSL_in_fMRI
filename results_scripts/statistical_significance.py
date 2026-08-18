@@ -240,6 +240,26 @@ path_results = r'/media/student1/ExtremePro/SSL_in_fMRI_results2' #r'.../SSL_in_
 datasets = ['ABIDEI', 'ABIDEII', 'ADHD200', 'ADNI']
 atlases = ['SCH', 'AAL', 'AAL3', 'BN', 'AICHA', 'A424']
 for dataset in datasets:
+    A_GCL_best_auc = 0
+    A_GCL_best_f1 = 0
+    UCGL_best_auc = 0
+    UCGL_best_f1 = 0
+    ASD_DiagNet_best_auc = 0
+    ASD_DiagNet_best_f1 = 0
+    BrainLM_best_auc = 0
+    BrainLM_best_f1 = 0
+    BrainMass_best_auc = 0
+    BrainMass_best_f1 = 0
+    FROG_best_auc = 0
+    FROG_best_f1 = 0
+    BraGCL_best_auc = 0
+    BraGCL_best_f1 = 0
+    ST_HACL_best_auc = 0
+    ST_HACL_best_f1 = 0
+    GCDA_best_auc = 0
+    GCDA_best_f1 = 0
+    VarCoNet_best_auc = 0
+    VarCoNet_best_f1 = 0
     for atlas in atlases:   
         with open(os.path.join(path_results,'results_' + dataset, atlas,'single','A_GCL_finalEpoch_results.pkl'), 'rb') as f:
             test_result_A_GCL_best_single = pickle.load(f)
@@ -349,7 +369,7 @@ for dataset in datasets:
             val_f1_best_single = np.zeros((100,))  
             test_losses_best_single = np.zeros((100,))   
             test_aucs_best_single = np.zeros((100,))  
-            test_f1_best_single = np.zeros((100,))  
+            test_f1_best_single = np.zeros((100,)) 
             for i,test in enumerate(test_result_A_GCL_best_single['results']):
                 val_aucs_best_single[i] = test['best_val_auc']
                 val_losses_best_single[i] = test['best_val_loss']
@@ -498,6 +518,9 @@ for dataset in datasets:
             A_GCL_val_f1 = A_GCL_val_f1*100
             A_GCL_test_aucs = A_GCL_test_aucs*100
             A_GCL_test_f1 = A_GCL_test_f1*100
+            if np.mean(A_GCL_test_aucs) > np.mean(A_GCL_best_auc):
+                A_GCL_best_auc = A_GCL_test_aucs
+                A_GCL_best_f1 = A_GCL_test_f1
             del val_losses_best_single, val_losses_final_single, val_aucs_best_single, val_aucs_final_single, val_f1_best_single, val_f1_final_single, test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
             del val_losses_best_multi, val_losses_final_multi, val_aucs_best_multi, val_aucs_final_multi, val_f1_best_multi, val_f1_final_multi, test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
             
@@ -655,6 +678,9 @@ for dataset in datasets:
             ASD_DiagNet_val_f1 = ASD_DiagNet_val_f1*100
             ASD_DiagNet_test_aucs = ASD_DiagNet_test_aucs*100
             ASD_DiagNet_test_f1 = ASD_DiagNet_test_f1*100
+            if np.mean(ASD_DiagNet_test_aucs) > np.mean(ASD_DiagNet_best_auc):
+                ASD_DiagNet_best_auc = ASD_DiagNet_test_aucs
+                ASD_DiagNet_best_f1 = ASD_DiagNet_test_f1
             del val_losses_best_single, val_losses_final_single, val_aucs_best_single, val_aucs_final_single, val_f1_best_single, val_f1_final_single, test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
             del val_losses_best_multi, val_losses_final_multi, val_aucs_best_multi, val_aucs_final_multi, val_f1_best_multi, val_f1_final_multi, test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
             
@@ -813,6 +839,9 @@ for dataset in datasets:
             BraGCL_val_f1 = BraGCL_val_f1*100
             BraGCL_test_aucs = BraGCL_test_aucs*100
             BraGCL_test_f1 = BraGCL_test_f1*100
+            if np.mean(BraGCL_test_aucs) > np.mean(BraGCL_best_auc):
+                BraGCL_best_auc = BraGCL_test_aucs
+                BraGCL_best_f1 = BraGCL_test_f1
             del val_losses_best_single, val_losses_final_single, val_aucs_best_single, val_aucs_final_single, val_f1_best_single, val_f1_final_single, test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
             del val_losses_best_multi, val_losses_final_multi, val_aucs_best_multi, val_aucs_final_multi, val_f1_best_multi, val_f1_final_multi, test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
             
@@ -1046,6 +1075,9 @@ for dataset in datasets:
             BrainLM_val_f1 = BrainLM_val_f1*100
             BrainLM_test_aucs = BrainLM_test_aucs*100
             BrainLM_test_f1 = BrainLM_test_f1*100
+            if np.mean(BrainLM_test_aucs) > np.mean(BrainLM_best_auc):
+                BrainLM_best_auc = BrainLM_test_aucs
+                BrainLM_best_f1 = BrainLM_test_f1
             del val_losses_best_single, val_losses_final_single, val_losses_given_single, val_aucs_best_single, val_aucs_final_single, val_aucs_given_single, val_f1_best_single, val_f1_final_single, val_f1_given_single, test_losses_best_single, test_losses_final_single, test_losses_given_single, test_aucs_best_single, test_aucs_final_single, test_aucs_given_single, test_f1_best_single, test_f1_final_single, test_f1_given_single
             del val_losses_best_multi, val_losses_final_multi, val_losses_given_multi, val_aucs_best_multi, val_aucs_final_multi, val_aucs_given_multi, val_f1_best_multi, val_f1_final_multi, val_f1_given_multi, test_losses_best_multi, test_losses_final_multi, test_losses_given_multi, test_aucs_best_multi, test_aucs_final_multi, test_aucs_given_multi, test_f1_best_multi, test_f1_final_multi, test_f1_given_multi
             
@@ -1279,6 +1311,9 @@ for dataset in datasets:
             BrainMass_val_f1 = BrainMass_val_f1*100
             BrainMass_test_aucs = BrainMass_test_aucs*100
             BrainMass_test_f1 = BrainMass_test_f1*100
+            if np.mean(BrainMass_test_aucs) > np.mean(BrainMass_best_auc):
+                BrainMass_best_auc = BrainMass_test_aucs
+                BrainMass_best_f1 = BrainMass_test_f1
             del val_losses_best_single, val_losses_final_single, val_losses_given_single, val_aucs_best_single, val_aucs_final_single, val_aucs_given_single, val_f1_best_single, val_f1_final_single, val_f1_given_single, test_losses_best_single, test_losses_final_single, test_losses_given_single, test_aucs_best_single, test_aucs_final_single, test_aucs_given_single, test_f1_best_single, test_f1_final_single, test_f1_given_single
             del val_losses_best_multi, val_losses_final_multi, val_losses_given_multi, val_aucs_best_multi, val_aucs_final_multi, val_aucs_given_multi, val_f1_best_multi, val_f1_final_multi, val_f1_given_multi, test_losses_best_multi, test_losses_final_multi, test_losses_given_multi, test_aucs_best_multi, test_aucs_final_multi, test_aucs_given_multi, test_f1_best_multi, test_f1_final_multi, test_f1_given_multi
             
@@ -1436,6 +1471,9 @@ for dataset in datasets:
             ST_HACL_val_f1 = ST_HACL_val_f1*100
             ST_HACL_test_aucs = ST_HACL_test_aucs*100
             ST_HACL_test_f1 = ST_HACL_test_f1*100
+            if np.mean(ST_HACL_test_aucs) > np.mean(ST_HACL_best_auc):
+                ST_HACL_best_auc = ST_HACL_test_aucs
+                ST_HACL_best_f1 = ST_HACL_test_f1
             del val_losses_best_single, val_losses_final_single, val_aucs_best_single, val_aucs_final_single, val_f1_best_single, val_f1_final_single, test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
             del val_losses_best_multi, val_losses_final_multi, val_aucs_best_multi, val_aucs_final_multi, val_f1_best_multi, val_f1_final_multi, test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
             
@@ -1593,6 +1631,9 @@ for dataset in datasets:
             FROG_val_f1 = FROG_val_f1*100
             FROG_test_aucs = FROG_test_aucs*100
             FROG_test_f1 = FROG_test_f1*100
+            if np.mean(FROG_test_aucs) > np.mean(FROG_best_auc):
+                FROG_best_auc = FROG_test_aucs
+                FROG_best_f1 = FROG_test_f1
             del val_losses_best_single, val_losses_final_single, val_aucs_best_single, val_aucs_final_single, val_f1_best_single, val_f1_final_single, test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
             del val_losses_best_multi, val_losses_final_multi, val_aucs_best_multi, val_aucs_final_multi, val_f1_best_multi, val_f1_final_multi, test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
             
@@ -1750,6 +1791,9 @@ for dataset in datasets:
             GCDA_val_f1 = GCDA_val_f1*100
             GCDA_test_aucs = GCDA_test_aucs*100
             GCDA_test_f1 = GCDA_test_f1*100
+            if np.mean(GCDA_test_aucs) > np.mean(GCDA_best_auc):
+                GCDA_best_auc = GCDA_test_aucs
+                GCDA_best_f1 = GCDA_test_f1
             del val_losses_best_single, val_losses_final_single, val_aucs_best_single, val_aucs_final_single, val_f1_best_single, val_f1_final_single, test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
             del val_losses_best_multi, val_losses_final_multi, val_aucs_best_multi, val_aucs_final_multi, val_f1_best_multi, val_f1_final_multi, test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
             
@@ -1907,6 +1951,9 @@ for dataset in datasets:
             UCGL_val_f1 = UCGL_val_f1*100
             UCGL_test_aucs = UCGL_test_aucs*100
             UCGL_test_f1 = UCGL_test_f1*100
+            if np.mean(UCGL_test_aucs) > np.mean(UCGL_best_auc):
+                UCGL_best_auc = UCGL_test_aucs
+                UCGL_best_f1 = UCGL_test_f1
             del val_losses_best_single, val_losses_final_single, val_aucs_best_single, val_aucs_final_single, val_f1_best_single, val_f1_final_single, test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
             del val_losses_best_multi, val_losses_final_multi, val_aucs_best_multi, val_aucs_final_multi, val_f1_best_multi, val_f1_final_multi, test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
             
@@ -2064,6 +2111,9 @@ for dataset in datasets:
             VarCoNet_val_f1 = VarCoNet_val_f1*100
             VarCoNet_test_aucs = VarCoNet_test_aucs*100
             VarCoNet_test_f1 = VarCoNet_test_f1*100
+            if np.mean(VarCoNet_test_aucs) > np.mean(VarCoNet_best_auc):
+                VarCoNet_best_auc = VarCoNet_test_aucs
+                VarCoNet_best_f1 = VarCoNet_test_f1
             del val_losses_best_single, val_losses_final_single, val_aucs_best_single, val_aucs_final_single, val_f1_best_single, val_f1_final_single, test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
             del val_losses_best_multi, val_losses_final_multi, val_aucs_best_multi, val_aucs_final_multi, val_f1_best_multi, val_f1_final_multi, test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
             
@@ -2142,6 +2192,9 @@ for dataset in datasets:
             
             A_GCL_test_aucs = A_GCL_test_aucs*100
             A_GCL_test_f1 = A_GCL_test_f1*100
+            if np.mean(A_GCL_test_aucs) > np.mean(A_GCL_best_auc):
+                A_GCL_best_auc = A_GCL_test_aucs
+                A_GCL_best_f1 = A_GCL_test_f1
             del test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
             del test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
             
@@ -2217,6 +2270,9 @@ for dataset in datasets:
             
             ASD_DiagNet_test_aucs = ASD_DiagNet_test_aucs*100
             ASD_DiagNet_test_f1 = ASD_DiagNet_test_f1*100
+            if np.mean(ASD_DiagNet_test_aucs) > np.mean(ASD_DiagNet_best_auc):
+                ASD_DiagNet_best_auc = ASD_DiagNet_test_aucs
+                ASD_DiagNet_best_f1 = ASD_DiagNet_test_f1
             del test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
             del test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
             
@@ -2294,6 +2350,9 @@ for dataset in datasets:
     
             BraGCL_test_aucs = BraGCL_test_aucs*100
             BraGCL_test_f1 = BraGCL_test_f1*100
+            if np.mean(BraGCL_test_aucs) > np.mean(BraGCL_best_auc):
+                BraGCL_best_auc = BraGCL_test_aucs
+                BraGCL_best_f1 = BraGCL_test_f1
             del test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
             del test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
             
@@ -2414,6 +2473,9 @@ for dataset in datasets:
             
             BrainLM_test_aucs = BrainLM_test_aucs*100
             BrainLM_test_f1 = BrainLM_test_f1*100
+            if np.mean(BrainLM_test_aucs) > np.mean(BrainLM_best_auc):
+                BrainLM_best_auc = BrainLM_test_aucs
+                BrainLM_best_f1 = BrainLM_test_f1
             del test_losses_best_single, test_losses_final_single, test_losses_given_single, test_aucs_best_single, test_aucs_final_single, test_aucs_given_single, test_f1_best_single, test_f1_final_single, test_f1_given_single
             del test_losses_best_multi, test_losses_final_multi, test_losses_given_multi, test_aucs_best_multi, test_aucs_final_multi, test_aucs_given_multi, test_f1_best_multi, test_f1_final_multi, test_f1_given_multi
             
@@ -2534,6 +2596,9 @@ for dataset in datasets:
             
             BrainMass_test_aucs = BrainMass_test_aucs*100
             BrainMass_test_f1 = BrainMass_test_f1*100
+            if np.mean(BrainMass_test_aucs) > np.mean(BrainMass_best_auc):
+                BrainMass_best_auc = BrainMass_test_aucs
+                BrainMass_best_f1 = BrainMass_test_f1
             del test_losses_best_single, test_losses_final_single, test_losses_given_single, test_aucs_best_single, test_aucs_final_single, test_aucs_given_single, test_f1_best_single, test_f1_final_single, test_f1_given_single
             del test_losses_best_multi, test_losses_final_multi, test_losses_given_multi, test_aucs_best_multi, test_aucs_final_multi, test_aucs_given_multi, test_f1_best_multi, test_f1_final_multi, test_f1_given_multi
             
@@ -2610,6 +2675,9 @@ for dataset in datasets:
             
             ST_HACL_test_aucs = ST_HACL_test_aucs*100
             ST_HACL_test_f1 = ST_HACL_test_f1*100
+            if np.mean(ST_HACL_test_aucs) > np.mean(ST_HACL_best_auc):
+                ST_HACL_best_auc = ST_HACL_test_aucs
+                ST_HACL_best_f1 = ST_HACL_test_f1
             del test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
             del test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
             
@@ -2686,6 +2754,9 @@ for dataset in datasets:
             
             FROG_test_aucs = FROG_test_aucs*100
             FROG_test_f1 = FROG_test_f1*100
+            if np.mean(FROG_test_aucs) > np.mean(FROG_best_auc):
+                FROG_best_auc = FROG_test_aucs
+                FROG_best_f1 = FROG_test_f1
             del test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
             del test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
             
@@ -2762,6 +2833,9 @@ for dataset in datasets:
             
             GCDA_test_aucs = GCDA_test_aucs*100
             GCDA_test_f1 = GCDA_test_f1*100
+            if np.mean(GCDA_test_aucs) > np.mean(GCDA_best_auc):
+                GCDA_best_auc = GCDA_test_aucs
+                GCDA_best_f1 = GCDA_test_f1
             del test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
             del test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
             
@@ -2838,6 +2912,9 @@ for dataset in datasets:
             
             UCGL_test_aucs = UCGL_test_aucs*100
             UCGL_test_f1 = UCGL_test_f1*100
+            if np.mean(UCGL_test_aucs) > np.mean(UCGL_best_auc):
+                UCGL_best_auc = UCGL_test_aucs
+                UCGL_best_f1 = UCGL_test_f1
             del test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
             del test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
             
@@ -2914,6 +2991,9 @@ for dataset in datasets:
             
             VarCoNet_test_aucs = VarCoNet_test_aucs*100
             VarCoNet_test_f1 = VarCoNet_test_f1*100
+            if np.mean(VarCoNet_test_aucs) > np.mean(VarCoNet_best_auc):
+                VarCoNet_best_auc = VarCoNet_test_aucs
+                VarCoNet_best_f1 = VarCoNet_test_f1
             del test_losses_best_single, test_losses_final_single, test_aucs_best_single, test_aucs_final_single, test_f1_best_single, test_f1_final_single
             del test_losses_best_multi, test_losses_final_multi, test_aucs_best_multi, test_aucs_final_multi, test_f1_best_multi, test_f1_final_multi
             
@@ -2988,3 +3068,75 @@ for dataset in datasets:
         )
         
         plt.show()
+    
+    scores = {
+        "A-GCL": A_GCL_best_auc,
+        "ASD-DiagNet": ASD_DiagNet_best_auc,
+        "BraGCL": BraGCL_best_auc,
+        "BrainLM": BrainLM_best_auc,
+        "BrainMass": BrainMass_best_auc,
+        "FROG": FROG_best_auc,
+        "GCDA": GCDA_best_auc,
+        "ST-HACL": ST_HACL_best_auc,
+        "UCGL": UCGL_best_auc,
+        "VarCoNet": VarCoNet_best_auc,
+    }                        
+    
+    
+    raw_p, holm_p = pairwise_pvalue_matrix(
+        scores,
+        n_splits=10,
+        n_repeats=10,
+        correction=None
+    )
+    
+    fig, ax = plot_pvalue_heatmap(
+        holm_p,
+        method_fontsize=18,
+        annotation_fontsize=12,
+        legend_fontsize=20
+    )
+    
+    fig.savefig(
+        os.path.join(path_results, 'plots_revision2', dataset + '_best_atlas_AUC_p_vals.png'),
+        dpi=600,
+        bbox_inches="tight"
+    )
+    
+    plt.show()
+    
+    scores = {
+        "A-GCL": A_GCL_best_f1,
+        "ASD-DiagNet": ASD_DiagNet_best_f1,
+        "BraGCL": BraGCL_best_f1,
+        "BrainLM": BrainLM_best_f1,
+        "BrainMass": BrainMass_best_f1,
+        "FROG": FROG_best_f1,
+        "GCDA": GCDA_best_f1,
+        "ST-HACL": ST_HACL_best_f1,
+        "UCGL": UCGL_best_f1,
+        "VarCoNet": VarCoNet_best_f1,
+    }                        
+    
+    
+    raw_p, holm_p = pairwise_pvalue_matrix(
+        scores,
+        n_splits=10,
+        n_repeats=10,
+        correction=None
+    )
+    
+    fig, ax = plot_pvalue_heatmap(
+        holm_p,
+        method_fontsize=18,
+        annotation_fontsize=14,
+        legend_fontsize=20
+    )
+    
+    fig.savefig(
+        os.path.join(path_results, 'plots_revision2', dataset + '_best_atlas_F1_p_vals.png'),
+        dpi=600,
+        bbox_inches="tight"
+    )
+    
+    plt.show()
