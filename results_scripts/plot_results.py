@@ -3271,7 +3271,7 @@ fig = plot_grouped_dotplot(df, dataset="ABIDEI", metric="AUC (%)",
                            legend_y=0.568,
                            title_font=title_font)
 fig.savefig(os.path.join(path_results,'plots_revision2','ABIDEI_AUC_' + cat +  '_results.png'), dpi=600, bbox_inches='tight')
-fig.savefig(os.path.join(path_results,'plots_revision2','ABIDEI_AUC_' + cat +  '_results.tiff'), dpi=600, bbox_inches='tight')
+fig.savefig(os.path.join(path_results,'plots_revision2','ABIDEI_AUC_' + cat +  '_results.tiff'), dpi=600, bbox_inches='tight', pil_kwargs={"compression": "tiff_lzw"})
 plt.show()
 
 fig = plot_grouped_dotplot(df, dataset="ABIDEI", metric="F1 (%)",
@@ -3285,7 +3285,7 @@ fig = plot_grouped_dotplot(df, dataset="ABIDEI", metric="F1 (%)",
                            include_legend=False,
                            title_font=title_font)
 fig.savefig(os.path.join(path_results,'plots_revision2','ABIDEI_F1_' + cat +  '_results.png'), dpi=600, bbox_inches='tight')
-fig.savefig(os.path.join(path_results,'plots_revision2','ABIDEI_F1_' + cat +  '_results.tiff'), dpi=600, bbox_inches='tight')
+fig.savefig(os.path.join(path_results,'plots_revision2','ABIDEI_F1_' + cat +  '_results.tiff'), dpi=600, bbox_inches='tight', pil_kwargs={"compression": "tiff_lzw"})
 plt.show()
 
 fig = plot_grouped_dotplot(df, dataset="ABIDEII", metric="AUC (%)",
@@ -3299,7 +3299,7 @@ fig = plot_grouped_dotplot(df, dataset="ABIDEII", metric="AUC (%)",
                            include_legend=False,
                            title_font=title_font)
 fig.savefig(os.path.join(path_results,'plots_revision2','ABIDEII_AUC_' + cat +  '_results.png'), dpi=600, bbox_inches='tight')
-fig.savefig(os.path.join(path_results,'plots_revision2','ABIDEII_AUC_' + cat +  '_results.tiff'), dpi=600, bbox_inches='tight')
+fig.savefig(os.path.join(path_results,'plots_revision2','ABIDEII_AUC_' + cat +  '_results.tiff'), dpi=600, bbox_inches='tight', pil_kwargs={"compression": "tiff_lzw"})
 plt.show()
 
 fig = plot_grouped_dotplot(df, dataset="ABIDEII", metric="F1 (%)",
@@ -3313,7 +3313,7 @@ fig = plot_grouped_dotplot(df, dataset="ABIDEII", metric="F1 (%)",
                            include_legend=False,
                            title_font=title_font)
 fig.savefig(os.path.join(path_results,'plots_revision2','ABIDEII_F1_' + cat +  '_results.png'), dpi=600, bbox_inches='tight')
-fig.savefig(os.path.join(path_results,'plots_revision2','ABIDEII_F1_' + cat +  '_results.tiff'), dpi=600, bbox_inches='tight')
+fig.savefig(os.path.join(path_results,'plots_revision2','ABIDEII_F1_' + cat +  '_results.tiff'), dpi=600, bbox_inches='tight', pil_kwargs={"compression": "tiff_lzw"})
 plt.show()
 
 fig = plot_grouped_dotplot(df, dataset="ADHD200", metric="AUC (%)",
@@ -3328,7 +3328,7 @@ fig = plot_grouped_dotplot(df, dataset="ADHD200", metric="AUC (%)",
                            ylim=(39,85), 
                            title_font=title_font)
 fig.savefig(os.path.join(path_results,'plots_revision2','ADHD200_AUC_' + cat +  '_results.png'), dpi=600, bbox_inches='tight')
-fig.savefig(os.path.join(path_results,'plots_revision2','ADHD200_AUC_' + cat +  '_results.tiff'), dpi=600, bbox_inches='tight')
+fig.savefig(os.path.join(path_results,'plots_revision2','ADHD200_AUC_' + cat +  '_results.tiff'), dpi=600, bbox_inches='tight', pil_kwargs={"compression": "tiff_lzw"})
 plt.show()
 
 fig = plot_grouped_dotplot(df, dataset="ADHD200", metric="F1 (%)",
@@ -3343,7 +3343,7 @@ fig = plot_grouped_dotplot(df, dataset="ADHD200", metric="F1 (%)",
                            ylim=(25,80), 
                            title_font=title_font)
 fig.savefig(os.path.join(path_results,'plots_revision2','ADHD200_F1_' + cat +  '_results.png'), dpi=600, bbox_inches='tight')
-fig.savefig(os.path.join(path_results,'plots_revision2','ADHD200_F1_' + cat +  '_results.tiff'), dpi=600, bbox_inches='tight')
+fig.savefig(os.path.join(path_results,'plots_revision2','ADHD200_F1_' + cat +  '_results.tiff'), dpi=600, bbox_inches='tight', pil_kwargs={"compression": "tiff_lzw"})
 plt.show()
 
 
@@ -3358,7 +3358,7 @@ fig = plot_grouped_dotplot(df, dataset="ADNI", metric="AUC (%)",
                            include_legend=False,
                            title_font=title_font)
 fig.savefig(os.path.join(path_results,'plots_revision2','ADNI_AUC_' + cat +  '_results.png'), dpi=600, bbox_inches='tight')
-fig.savefig(os.path.join(path_results,'plots_revision2','ADNI_AUC_' + cat +  '_results.tiff'), dpi=600, bbox_inches='tight')
+fig.savefig(os.path.join(path_results,'plots_revision2','ADNI_AUC_' + cat +  '_results.tiff'), dpi=600, bbox_inches='tight', pil_kwargs={"compression": "tiff_lzw"})
 plt.show()
 
 fig = plot_grouped_dotplot(df, dataset="ADNI", metric="F1 (%)",
@@ -3372,6 +3372,6 @@ fig = plot_grouped_dotplot(df, dataset="ADNI", metric="F1 (%)",
                            include_legend=False,
                            title_font=title_font)
 fig.savefig(os.path.join(path_results,'plots_revision2','ADNI_F1_' + cat +  '_results.png'), dpi=600, bbox_inches='tight')
-fig.savefig(os.path.join(path_results,'plots_revision2','ADNI_F1_' + cat +  '_results.tiff'), dpi=600, bbox_inches='tight')
+fig.savefig(os.path.join(path_results,'plots_revision2','ADNI_F1_' + cat +  '_results.tiff'), dpi=600, bbox_inches='tight', pil_kwargs={"compression": "tiff_lzw"})
 plt.show()
 
