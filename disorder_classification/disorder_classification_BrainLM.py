@@ -12,6 +12,8 @@ from sklearn.model_selection import train_test_split, StratifiedKFold
 from datasets import load_from_disk
 import math
 import argparse
+import time
+
 
 def preprocess_fmri(examples, coords_ds, device):
     """
@@ -150,8 +152,11 @@ def main(config):
     
     dataset = BrainLMDataset(data,y,names,data_median_per_voxel,IQR)
     dataset_duplicate = BrainLMDataset(data_duplicate,y_duplicate,names_duplicate,data_median_per_voxel,IQR)
+    tic = time.perf_counter()
     data, y = forward_pass(model, dataset, coords_ds, device)
     data_duplicate, y_duplicate = forward_pass(model, dataset_duplicate, coords_ds, device)
+    toc = time.perf_counter()
+    print(f"Elapsed time: {toc - tic:.3f} seconds")
     data = data.cpu().numpy()
     y = y.cpu().numpy()
     if dataset_name == 'ADNI':

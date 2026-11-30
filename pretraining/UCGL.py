@@ -38,6 +38,16 @@ def main(config):
     device = torch.device(config['device']) if torch.cuda.is_available() else torch.device("cpu")
     config['device'] = device
     
+    total_params = sum(p.numel() for p in Model.parameters())
+
+    trainable_params = sum(
+        p.numel() for p in Model.parameters() if p.requires_grad
+    )
+    
+    print(f"Total parameters: {total_params:,}")
+    print(f"Total parameters (M): {total_params / 1e6:.3f}")
+    print(f"Trainable parameters: {trainable_params:,}")
+    
     final_epoch_state_dict,best_epoch_state_dict,losses = train_new(config,
                                                                     Model,
                                                                     train_loader)
