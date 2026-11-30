@@ -6,7 +6,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 path_results = r'/media/student1/ExtremePro/SSL_in_fMRI_results2' #r'.../SSL_in_fMRI_results'
-cat = 'final_single'
+cat = 'best'
 
 if not os.path.exists(os.path.join(path_results, 'gathered_results_revision2_' + cat +'.csv')):
     rows = []

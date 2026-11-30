@@ -4,8 +4,8 @@ import os
 from sklearn.metrics import f1_score,roc_curve
 
 path_results = r'/media/student1/ExtremePro/SSL_in_fMRI_results2' #r'.../SSL_in_fMRI_results'
-dataset = 'ADNI'
-atlas = 'A424'
+dataset = 'ABIDEI'
+atlas = 'SCH'
     
 with open(os.path.join(path_results,'results_' + dataset, atlas,'single','A_GCL_finalEpoch_results.pkl'), 'rb') as f:
     test_result_A_GCL_best_single = pickle.load(f)

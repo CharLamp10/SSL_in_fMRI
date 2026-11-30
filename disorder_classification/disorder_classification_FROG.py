@@ -11,6 +11,7 @@ from utility_functions.classifier import LREvaluator
 import pickle
 from sklearn.model_selection import train_test_split, StratifiedKFold
 import argparse
+import time
 
 
 def forward_pass(encoder_model, loader, device):
@@ -92,8 +93,11 @@ def main(config):
     loader = DataLoader(dataset, batch_size=config['batch_size'])
     dataset_duplicate = FROGDataset2(data_duplicate, y_duplicate)
     loader_duplicate = DataLoader(dataset_duplicate, batch_size=config['batch_size'])
+    tic = time.perf_counter()
     data, y = forward_pass(model, loader, device)
     data_duplicate, y_duplicate = forward_pass(model, loader_duplicate, device)
+    toc = time.perf_counter()
+    print(f"Elapsed time: {toc - tic:.3f} seconds")
     data = data.cpu().numpy()
     y = y.cpu().numpy()
     if dataset_name == 'ADNI':

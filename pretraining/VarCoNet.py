@@ -10,6 +10,7 @@ import os
 import pickle
 import copy
 import argparse
+import time
 
 
 def train(x, encoder_model, contrast_model, optimizer):
@@ -62,11 +63,22 @@ def main(config):
         warmup_start_lr = 1e-5,
         warmup_epochs=config['warm_up_epochs'],
         max_epochs=epochs)
+    
+    total_params = sum(p.numel() for p in encoder_model.parameters())
+
+    trainable_params = sum(
+        p.numel() for p in encoder_model.parameters() if p.requires_grad
+    )
+    
+    print(f"Total parameters: {total_params:,}")
+    print(f"Total parameters (M): {total_params / 1e6:.3f}")
+    print(f"Trainable parameters: {trainable_params:,}")
               
     losses = []
     min_loss = 1e5
     with tqdm(total=epochs, desc='(T)') as pbar:
         for epoch in range(1,epochs+1):
+            tic = time.perf_counter()
             total_loss = 0.0
             batch_count = 0                              
             for batch_idx, sample_inds in enumerate(train_loader.batch_sampler):
@@ -82,7 +94,10 @@ def main(config):
             average_loss = total_loss / batch_count if batch_count > 0 else float('nan')
             losses.append(average_loss)
             pbar.set_postfix({'loss': average_loss})
-            pbar.update()        
+            pbar.update() 
+            toc = time.perf_counter()
+            if epoch == 1:
+                print(f"Elapsed time: {toc - tic:.3f} seconds")
             
             if average_loss < min_loss:
                 min_loss = average_loss

@@ -11,6 +11,7 @@ from utility_functions.classifier import LREvaluator
 import pickle
 from sklearn.model_selection import train_test_split, StratifiedKFold
 import argparse
+import time
 
 
 def forward_pass(encoder_model, loader, roi_num, device):
@@ -87,8 +88,11 @@ def main(config):
     dataset_duplicate = BrainNetworkCLDataset(data_duplicate,y_duplicate)
     loader_duplicate = GraphDataLoader(dataset_duplicate, batch_size=config['batch_size'])
     roi_num = data[0].shape[1]
+    tic = time.perf_counter()
     data, y = forward_pass(model, loader, roi_num, device)
     data_duplicate, y_duplicate = forward_pass(model, loader_duplicate, roi_num, device)
+    toc = time.perf_counter()
+    print(f"Elapsed time: {toc - tic:.3f} seconds")
     data = data.cpu().numpy()
     y = y.cpu().numpy()
     if dataset_name == 'ADNI':

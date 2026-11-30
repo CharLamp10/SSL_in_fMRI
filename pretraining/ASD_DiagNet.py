@@ -10,6 +10,7 @@ import pickle
 import argparse
 from tqdm import tqdm
 import copy
+import time
 
 
 def train(model, epoch, train_loader, batch_size, device, optimizer, criterion_ae, p_bernoulli=None, mode='both', lam_factor=1.0):
@@ -88,14 +89,28 @@ def main(config):
     dataset = ASDDiagNetDataset(train_data, regions_inds)
     dataloader = DataLoader(dataset, batch_size=config['batch_size'], shuffle=True, drop_last=True)
     
+    total_params = sum(p.numel() for p in model.parameters())
+
+    trainable_params = sum(
+        p.numel() for p in model.parameters() if p.requires_grad
+    )
+    
+    print(f"Total parameters: {total_params:,}")
+    print(f"Total parameters (M): {total_params / 1e6:.3f}")
+    print(f"Trainable parameters: {trainable_params:,}")
+    
     losses = []
     min_loss = 1e5
     with tqdm(total=config['epochs'], desc='(T)') as pbar:
-        for epoch in range(1,config['epochs']+1):                             
+        for epoch in range(1,config['epochs']+1):    
+            tic = time.perf_counter()                         
             loss = train(model,epoch,dataloader,config['batch_size'],device,optimizer,criterion_ae)
             losses.append(loss)
             pbar.set_postfix({'loss': loss})
-            pbar.update()        
+            pbar.update() 
+            toc = time.perf_counter()
+            if epoch == 1:
+                print(f"Elapsed time: {toc - tic:.3f} seconds")
             
             if loss < min_loss:
                 min_loss = loss
